@@ -1,0 +1,4 @@
+// INVALID: the @Schema fingerprint does not have 64 hexadecimal digits
+@Schema[User] abc123
+@Struct[a]
+  #b = 1

@@ -1,0 +1,5 @@
+// INVALID: +obj: with no fields followed by a field in the same column (AMBIGUOUS_INDENT)
+@Struct[order]
+  #id = 1
+  +customer:
+  $name = Ana

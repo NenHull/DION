@@ -1,0 +1,8 @@
+# Unknown tags are skipped when contained by ExtLen
+bytes=44 58 21 00 01 03 7F 01 AA
+version=2
+profile=1
+flags=0
+colCount=1
+extLen=3
+bytesRead=9

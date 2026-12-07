@@ -1,0 +1,12 @@
+// Fixture: a list of simple values in a cell (decision 3.8)
+// $tags[] reads the cell as the symbol's inline list; ~ or an empty cell is null.
+@Table[items] #id | $tags[] | #scores[] | ?flags[] | +meta(#version | *dates[])
+1 | [tag0, category0] | [7, 8.5, ~] | [1, 0] | 3 | [2026-01-01T00:00:00Z]
+2 | [] | ~ | [] | 4 | ~
+
+// Inside @Struct and in the items of a nested list.
+@Struct[store]
+  +products[] $sku | $colors[] | +variants[]($name | #sizes[])
+    A | [blue, green]
+      P | [36, 38]
+    B | []

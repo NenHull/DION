@@ -1,0 +1,38 @@
+{
+  "name": "dion-notation",
+  "displayName": "DION",
+  "description": "Syntax highlighting for DION files (.dion)",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "dion",
+        "aliases": [
+          "DION",
+          "dion"
+        ],
+        "extensions": [
+          ".dion"
+        ],
+        "mimetypes": [
+          "application/dion"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "dion",
+        "scopeName": "source.dion",
+        "path": "./syntaxes/dion.tmLanguage.json"
+      }
+    ]
+  }
+}

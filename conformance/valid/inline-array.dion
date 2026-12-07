@@ -1,0 +1,13 @@
+// Fixture: inline arrays in $ (Data Model §8) — text items, order and repetitions preserved
+@Struct[arrays]
+  $tags = [a, b, a, c]
+  $empty = []
+  $one = [alone]
+  $spaces = [  x  ,y  ]
+  $escapes = [a\, b, c\]d, e\|f]
+  $empty_item = [a, , b]
+  $quoted_text = "[not, an, array]"
+  $escaped_text = \[not, an, array\]
+  $unclosed = [a, b
+  &set_escapes = [a\, b, c, a\, b, , c\]]
+  &set_without_brackets = x, y, x

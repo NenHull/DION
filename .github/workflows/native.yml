@@ -1,0 +1,215 @@
+name: Native accelerator
+
+# DION's optional Rust accelerator (native/, published as dion-notation-native).
+#
+# build    -> cargo test and the N-API binary for each platform (artifact native-<platform>)
+# parity   -> checks the binary against DION in JavaScript, the reference: the
+#             accelerator's tests, DION's tests with the accelerator loaded and
+#             the native fuzz target
+# package  -> gathers the binaries into one tarball and checks its contents
+# publish  -> manual only (workflow_dispatch with publish = true), needs parity
+
+on:
+  pull_request:
+    paths:
+      - 'native/**'
+      - 'src/**'
+      - 'conformance/**'
+      - 'scripts/fuzz.js'
+      - '.github/workflows/native.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'native/**'
+      - 'src/**'
+      - 'conformance/**'
+      - 'scripts/fuzz.js'
+      - '.github/workflows/native.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish dion-notation-native to npm (needs parity and NPM_TOKEN)'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  ALL_PLATFORMS: linux-x64,linux-arm64,darwin-x64,darwin-arm64,win32-x64
+
+defaults:
+  run:
+    working-directory: native
+
+jobs:
+  build:
+    name: Build and cargo test (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ubuntu-22.04: an older glibc, so the binary runs on more distros.
+          - { target: linux-x64, os: ubuntu-22.04 }
+          - { target: linux-arm64, os: ubuntu-22.04-arm }
+          - { target: darwin-x64, os: macos-15-intel }
+          # GitHub keeps cancelling the arm64 macOS runners for lack of capacity:
+          # the arm64 binary is cross-compiled on the Intel runner.
+          - { target: darwin-arm64, os: macos-15-intel, rust_target: aarch64-apple-darwin }
+          - { target: win32-x64, os: windows-latest }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            native/crates/dion-core -> target
+            native/crates/dion-node -> target
+
+      - name: Rust core tests (repository conformance/)
+        run: npm run test:rust
+
+      - name: Build the N-API binary
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.rust_target }}" ]; then
+            export CARGO_BUILD_TARGET="${{ matrix.rust_target }}"
+            export DION_NATIVE_PLATFORM="${{ matrix.target }}"
+          fi
+          npm run build
+
+      - name: Check the binary's platform
+        shell: bash
+        run: test -f "prebuilds/${{ matrix.target }}/dion_node.node"
+
+      - name: Load the binary through index.js
+        # A cross-compiled binary does not run on the build machine.
+        if: ${{ !matrix.rust_target }}
+        shell: bash
+        run: |
+          node -e '
+            const b = require("./");
+            const t = b.parseTableTypedNative("@Table[t] #id | $name\n1 | Ana\n");
+            if (!t || t.rowCount !== 1) throw new Error("the binary did not read the table");
+            console.log("ok", process.platform, process.arch);
+          '
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: native-${{ matrix.target }}
+          path: native/prebuilds/
+          if-no-files-found: error
+
+  parity:
+    name: Parity with DION (${{ matrix.target }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, os: ubuntu-22.04 }
+          - { target: darwin-x64, os: macos-15-intel }
+          - { target: win32-x64, os: windows-latest }
+    env:
+      DION_NATIVE_PATH: ${{ github.workspace }}/native
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-${{ matrix.target }}
+          path: native/prebuilds
+
+      - name: Install DION's locked dependencies
+        working-directory: .
+        run: npm ci
+
+      - name: Accelerator tests against DION
+        run: npm test
+
+      - name: DION tests with the accelerator loaded
+        working-directory: .
+        run: npm test
+
+      - name: Native fuzz (binding × reference parser)
+        working-directory: .
+        timeout-minutes: 15
+        run: npm run fuzz -- --target native --n 30000
+
+  package:
+    name: Build the npm package
+    needs: [build, parity]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Gather the binaries of every platform
+        uses: actions/download-artifact@v7
+        with:
+          pattern: native-*
+          path: native/prebuilds
+          merge-multiple: true
+
+      - name: Create and check the tarball
+        run: node scripts/verify-package.js --platforms "$ALL_PLATFORMS"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dion-notation-native-npm-package
+          path: native/dist/dion-notation-native-*.tgz
+          if-no-files-found: error
+
+  publish:
+    name: Publish to npm
+    needs: package
+    # Never publishes without parity having run and passed (package needs it).
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
+    environment: npm-release
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Download this run's tarball
+        uses: actions/download-artifact@v7
+        with:
+          name: dion-notation-native-npm-package
+          path: dist
+
+      - name: Publish (pre-releases go to the next tag)
+        shell: bash
+        working-directory: .
+        run: |
+          file=./$(ls dist/dion-notation-native-*.tgz)
+          case "$file" in
+            *-alpha*|*-beta*|*-rc*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          npm publish "$file" --provenance --access public --tag "$tag"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

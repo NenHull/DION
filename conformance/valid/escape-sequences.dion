@@ -1,0 +1,10 @@
+// Fixture: strings with valid escapes
+@Struct[escapes]
+  $pipe = value with \| literal pipe
+  $newline = line 1\nline 2
+  $tab = tab\tseparated
+  $backslash = path\\\\file
+  $brackets = array \[ \]
+  $comma = a\, b\, c
+  $colon = key\: value
+  $quoted = "expression with: all | the | specials"

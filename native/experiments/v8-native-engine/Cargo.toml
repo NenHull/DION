@@ -1,0 +1,8 @@
+[package]
+name = "dion-v8-engine"
+version = "0.1.0"
+edition = "2021"
+description = "DION engine that embeds V8 directly (no N-API): native integration research"
+
+[dependencies]
+v8 = "=150.4.0"  # pinned to the Cargo.lock version; direct V8 code has no stable ABI

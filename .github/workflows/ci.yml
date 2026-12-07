@@ -1,0 +1,114 @@
+name: CI
+
+# DION is JavaScript. The Rust accelerator (dion-notation-native) is in native/,
+# with its own workflow (native.yml).
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the candidate tarball to npm (requires NPM_TOKEN)'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
+        node: [18, 20, 22]
+        # macOS arm64 runners are often out of capacity: test macOS on Intel,
+        # with the newest Node only.
+        exclude:
+          - { os: macos-15-intel, node: 18 }
+          - { os: macos-15-intel, node: 20 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Test DION
+        run: npm test
+
+      - name: Verify the installed package (API, ESM, browser and CLI)
+        run: npm run verify:package
+
+      - name: Check the TypeScript types (types/check.ts)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        # @types/node has to sit in the project's node_modules for "types": ["node"]
+        run: |
+          npm install --no-save --no-audit --no-fund typescript@5 @types/node@22
+          npx tsc -p types/tsconfig.json
+
+      - name: Fuzz (parse × reference parser, round trip, robustness)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        timeout-minutes: 10
+        run: npm run fuzz -- --n 30000
+
+      - name: Regression benchmark (informational)
+        run: npm run benchmark:gate
+
+  package:
+    name: Build the npm package
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Create and verify the tarball
+        run: npm run verify:package
+      - name: Upload the candidate package
+        uses: actions/upload-artifact@v6
+        with:
+          name: dion-notation-npm-package
+          path: dist/dion-notation-*.tgz
+          if-no-files-found: error
+
+  publish:
+    name: Publish the approved tarball to npm
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    environment: npm-release
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - name: Download the candidate package
+        uses: actions/download-artifact@v7
+        with:
+          name: dion-notation-npm-package
+          path: dist
+      - name: Publish only the artifact produced in this run (pre-releases go to the next tag)
+        shell: bash
+        run: |
+          file=./$(ls dist/dion-notation-*.tgz)
+          case "$file" in
+            *-alpha*|*-beta*|*-rc*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          npm publish "$file" --provenance --access public --tag "$tag"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

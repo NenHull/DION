@@ -1,0 +1,3 @@
+// INVALID: only $ # ? * have a list column; % and & do not (INVALID_TABLE_HEADER)
+@Table[items] #id | %m[]
+1 | [a:1]

@@ -1,0 +1,6 @@
+// Fixture: the \| escape inside table cells (\\| is an escaped backslash + separator)
+@Table[texts] $text | #n
+x\|y | 1
+a \| b \| c | 2
+backslash\\| 3
+\|\| | 4

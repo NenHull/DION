@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DION: a typed, compact data format with fewer LLM tokens than JSON</title>
+<meta name="description" content="DION (Data I/O Notation) is a typed, compact text format for data with a JSON-like API. Fewer LLM tokens than JSON and TOON, and reads about as fast as JSON.parse. JavaScript, with an optional Rust accelerator.">
+<link rel="canonical" href="https://nenhull.github.io/DION/">
+<link rel="icon" href="img/logo/dion-symbol-small.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DION: a typed, compact data format">
+<meta property="og:description" content="Fewer LLM tokens than JSON and TOON, and reads about as fast as JSON.parse.">
+<meta property="og:url" content="https://nenhull.github.io/DION/">
+<meta property="og:image" content="https://nenhull.github.io/DION/img/logo/dion-social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --fg: #e8e8e8;
+  --dim: #8c8c8c;
+  --faint: #4a4a4a;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.6 var(--mono); }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+a { color: var(--fg); }
+::selection { background: var(--fg); color: var(--bg); }
+h1, h2 { font: inherit; font-weight: 700; margin: 0; }
+h2 { margin: 36px 0 6px; }
+h2::before { content: "## "; color: var(--dim); }
+p { margin: 0 0 10px; max-width: 80ch; }
+.dim { color: var(--dim); }
+.logo { display: block; width: 220px; height: auto; margin-bottom: 20px; }
+pre { font: inherit; margin: 6px 0; padding: 10px 12px; border: 1px dashed var(--faint); overflow-x: auto; white-space: pre; }
+.label { color: var(--dim); margin-top: 14px; }
+ul { margin: 4px 0; padding-left: 3ch; }
+li { margin: 2px 0; }
+code { font: inherit; }
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="img/logo/dion-logo-dark.svg" alt="DION">
+<h1>DION (Data I/O Notation)</h1>
+<p>A typed, compact text format for data, with an API that works like <code>JSON</code>'s. It uses fewer tokens than JSON and TOON when you send data to a language model, and it reads about as fast as <code>JSON.parse</code>.</p>
+
+<h2>Install</h2>
+<pre>npm install dion-notation@next</pre>
+<p>Or try it first in the <a href="playground.html">playground</a>, without installing anything.</p>
+<p class="dim">Plain JavaScript, no dependencies. The optional Rust accelerator, <code>dion-notation-native</code>, reads large tables faster. Everything works without it.</p>
+
+<h2>Example</h2>
+<p class="label">JSON</p>
+<pre>{"users":[{"id":1,"name":"Ana","role":"admin","active":true},{"id":2,"name":"Bruno","role":"editor","active":false},{"id":3,"name":"Carla","role":"viewer","active":true}]}</pre>
+<p class="label">DION (<code>DION.stringify(data, { profile: 'llm' })</code>)</p>
+<pre>@Table[users] #id|$name|$role|?active
+1|Ana|admin|1
+2|Bruno|editor|0
+3|Carla|viewer|1</pre>
+<p class="dim">Keys are written once and each column has a type: <code>#</code> number, <code>$</code> text, <code>?</code> boolean. <code>DION.parse</code> gives back the same objects.</p>
+
+<h2>Links</h2>
+<ul>
+<li><a href="playground.html">Playground: paste JSON and see it as DION</a></li>
+<li><a href="https://github.com/NenHull/DION">Source code and README</a></li>
+<li><a href="https://github.com/NenHull/DION/blob/main/docs/DION_IN_5_MINUTES.md">DION in 5 minutes</a></li>
+<li><a href="evidence.html">Benchmarks with charts</a></li>
+<li><a href="https://www.npmjs.com/package/dion-notation">dion-notation on npm</a></li>
+</ul>
+
+<p class="dim" style="margin-top:36px">MIT licence. Version 2.0.0 is in preview: the API may change between versions.</p>
+</main>
+</body>
+</html>

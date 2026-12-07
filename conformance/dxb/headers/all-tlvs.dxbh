@@ -1,0 +1,12 @@
+# DXB v2 fast header with all supported TLVs
+bytes=44 58 21 0F 03 18 01 04 E8 03 00 00 02 04 78 56 34 12 03 04 F4 01 00 00 04 04 EF BE AD DE
+version=2
+profile=1
+flags=15
+colCount=3
+extLen=24
+payloadLen=1000
+schemaId=305419896
+rowCount=500
+checksum=3735928559
+bytesRead=30

@@ -1,0 +1,14 @@
+// Fixture: nested objects
+@Struct[order]
+  #id = 1001
+  $status = active
+  +customer:
+    $name = João Silva
+    $email = joao@example.com
+    +address:
+      $street = Main Ave.
+      #number = 100
+      $city = São Paulo
+  +items:
+    #quantity = 3
+    #total = 450.00

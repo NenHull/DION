@@ -1,0 +1,4 @@
+// INVALID: @Nonce without a timezone in the time
+@Nonce[2026-11-23T10:00:00] abc
+@Struct[a]
+  #b = 1

@@ -1,0 +1,4 @@
+// INVALID: list item with a missing column
+@Struct[p]
+  +items[] #qty | $product
+    2

@@ -1,0 +1,6 @@
+// Fixture: the @METHOD /path shortcut (decision 3.3), together with @Route
+@POST /api/v1/orders
+@Route[api]
+  $version = 2
+@Struct[order]
+  #id = 1

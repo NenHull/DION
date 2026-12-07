@@ -1,0 +1,16 @@
+// Fixture: record lists inside a struct (decision 3.2)
+@Struct[order]
+  #id = 1001
+  +items[] #qty | $product | ?gift | *delivered
+    2 | Pen | 0 | 2026-07-30T10:00:00Z
+    // comment between items
+    1 | "x\|y" | 1 | ~
+    3 | ~ | | 2026-07-31T10:00:00-03:00
+  $status = paid
+  +empty[] #a
+  +customer:
+    $name = Ana
+    +addresses[] $street|#number
+      Main Ave.|100
+      "+ Street with more"|7
+  total=450.5

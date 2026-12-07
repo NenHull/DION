@@ -1,0 +1,26 @@
+{
+  "comments": {
+    "lineComment": "//"
+  },
+  "brackets": [
+    ["[", "]"]
+  ],
+  "autoClosingPairs": [
+    { "open": "[", "close": "]" },
+    { "open": "\"", "close": "\"", "notIn": ["string"] }
+  ],
+  "surroundingPairs": [
+    ["[", "]"],
+    ["\"", "\""]
+  ],
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(\\+[A-Za-z_][\\w-]*\\s*:\\s*$|@(Struct|Route|Model)\\[)",
+    "decreaseIndentPattern": "^\\s*--\\s*$"
+  },
+  "onEnterRules": [
+    {
+      "beforeText": "^\\s*\\+[A-Za-z_][\\w-]*\\s*:\\s*$",
+      "action": { "indent": "indent" }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+// Fixture: lists of objects with "- " items (decision 3.6, the list from the drafts)
+// A top-level list: the block's value is the array.
+@Struct[orders]
+  - #id = 1000
+    +customer:
+      $name = Ana
+      #age = 30
+    +items[] $sku | #qty
+      SKU-1 | 2
+    ?paid = 1
+  // comment between items
+  - #id = 1001
+    +customer:
+      $name = Bia
+      #age = ~
+    +items[] $sku | #qty
+    ?paid = 0
+
+// A list inside an object; an empty item, an item that starts with an object and
+// an item with its 1st field on the line below.
+@Struct[cart]
+  $owner = Ana
+  +items:
+    - $product = Notebook
+      #price = 4500
+      $tags = [electronics, premium]
+    -
+    - +group:
+        $name = accessories
+      +sub:
+        - id=1
+        - id=2
+    -
+      $product = Mouse
+  ?open = 1

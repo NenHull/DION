@@ -1,0 +1,4 @@
+// INVALID: invalid escape
+// Expects: DionTypeError INVALID_ESCAPE on line 3
+@Struct[test]
+  $value = text with an \z invalid escape

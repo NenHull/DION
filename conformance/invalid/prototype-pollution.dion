@@ -1,0 +1,4 @@
+// INVALID: prototype pollution
+// Expects: DionLimitError PROTOTYPE_POLLUTION on line 3
+@Struct[test]
+  $__proto__ = dangerous value

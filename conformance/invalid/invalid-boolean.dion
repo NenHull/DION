@@ -1,0 +1,4 @@
+// INVALID: boolean with an invalid value
+// Expects: DionTypeError INVALID_BOOLEAN on line 3
+@Struct[test]
+  ?active = true

@@ -1,0 +1,4 @@
+// INVALID: a "- " item in the middle of an object, with no "+name:" opening the list (INVALID_LIST_ITEM)
+@Struct[p]
+  $name = Ana
+  - $sku = A

@@ -1,0 +1,3 @@
+// INVALID: list column cell without brackets (TABLE_WRONG_TYPE)
+@Table[items] #id | $tags[]
+1 | tag0, category0

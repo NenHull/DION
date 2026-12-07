@@ -1,0 +1,18 @@
+// Fixture: every valid DION v1 type
+@Struct[types]
+  $simple_string = Maria Silva
+  $quoted_string = "value with: special | characters"
+  $empty_string =
+  #integer = 42
+  #decimal = 3.14
+  #negative = -273.15
+  #exponential = 1.5e10
+  #zero = 0
+  ?true_value = 1
+  ?false_value = 0
+  *datetime_utc = 2026-07-30T02:42:00Z
+  *datetime_offset = 2026-07-29T23:42:00-03:00
+  $null_string = ~
+  #null_number = ~
+  ?null_bool = ~
+  *null_date = ~

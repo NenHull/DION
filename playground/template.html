@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DION playground: convert JSON to DION and see the difference</title>
+<meta name="description" content="Try DION in the browser: paste JSON to see it as DION, or write DION to see the JSON. Nothing is sent anywhere.">
+<link rel="canonical" href="https://nenhull.github.io/DION/playground.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DION playground">
+<meta property="og:description" content="Paste JSON and see it as DION, with the size difference.">
+<meta property="og:image" content="https://nenhull.github.io/DION/img/logo/dion-social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #deded8;
+    --accent: #2a5bd7; --ok: #1d7a46; --err: #b3261e; --code-bg: #f1f1ee;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #1f1f1d; --text: #ecece8; --muted: #a3a39c; --line: #34342f;
+      --accent: #8fb0ff; --ok: #6fd39b; --err: #ff8a80; --code-bg: #2a2a27; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  a { color: var(--accent); }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { padding: 16px 20px 8px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: baseline; }
+  h1 { font-size: 20px; margin: 0; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 0 20px 12px; font-size: 14px; }
+  .bar label { display: inline-flex; gap: 6px; align-items: center; }
+  select, button { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px 20px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; min-height: 60vh; }
+  .head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; gap: 8px; }
+  .head strong { font-weight: 600; }
+  textarea, pre { flex: 1; margin: 0; padding: 12px; border: 0; resize: none; background: transparent; color: var(--text);
+    font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre; overflow: auto; tab-size: 2; }
+  [role="tablist"] { display: flex; gap: 4px; flex-wrap: wrap; }
+  [role="tab"] { border: 1px solid transparent; background: none; padding: 3px 8px; border-radius: 6px; color: var(--muted); }
+  [role="tab"][aria-selected="true"] { background: var(--code-bg); color: var(--text); border-color: var(--line); }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+  .stats { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  footer { padding: 0 20px 20px; font-size: 13px; color: var(--muted); }
+  code { background: var(--code-bg); padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DION — playground</h1>
+  <p>Write DION and see the result, or paste JSON and see how it looks in DION. Everything runs on this page, with no server.</p>
+</header>
+
+<div class="bar">
+  <label>Direction
+    <select id="mode">
+      <option value="dion">DION → JSON</option>
+      <option value="json">JSON → DION</option>
+    </select>
+  </label>
+  <label>Example
+    <select id="example"></select>
+  </label>
+  <label id="profile-label">Output profile
+    <select id="profile">
+      <option value="canonical">canonical</option>
+      <option value="llm">llm (shorter)</option>
+    </select>
+  </label>
+  <span class="status" id="version"></span>
+</div>
+
+<main>
+  <section aria-labelledby="input-title">
+    <div class="head"><strong id="input-title">DION</strong><span class="status" id="state" role="status" aria-live="polite"></span></div>
+    <textarea id="input" spellcheck="false" aria-labelledby="input-title"></textarea>
+  </section>
+  <section aria-label="Result">
+    <div class="head">
+      <div role="tablist" aria-label="Result" id="tabs"></div>
+      <button type="button" id="copy">Copy</button>
+    </div>
+    <pre id="output" role="tabpanel" tabindex="0"></pre>
+    <div class="stats" id="size"></div>
+  </section>
+</main>
+
+<footer>
+  Symbols: <code>$</code> text, <code>#</code> number, <code>?</code> boolean (1/0), <code>*</code> date, <code>~</code> null.
+  Quick guide: <a href="https://github.com/NenHull/DION/blob/main/docs/DION_IN_5_MINUTES.md">DION in 5 minutes</a>.
+</footer>
+
+<script type="module">
+/*__DION_BUNDLE__*/
+
+const EXAMPLES = {
+  dion: {
+    'Table': '@Table[users] #id | $name | ?active | *signup\n1 | Ana Silva | 1 | 2026-01-10T09:00:00Z\n2 | João Souza | 0 | 2026-02-03T14:30:00Z\n3 | Text with an escaped \\| | 1 | ~\n',
+    'Config': '@Struct[config]\n  $host = db.internal\n  #port = 5432\n  ?ssl = 1\n  $nickname = ~\n  // comment\n  +pool:\n    #min = 2\n    #max = 10\n',
+    'Nested orders': '@Table[orders] #id | +customer($name | $city) | +items[]($sku | #qty)\n1000 | Ana | Recife\n  KEYBOARD | 1\n  MOUSE | 2\n1001 | Bruno | Curitiba\n  CABLE | 3\n',
+    'With an error': '@Struct[s]\n  #port = 80a\n',
+  },
+  json: {
+    'Users': JSON.stringify({ users: [
+      { id: 1, name: 'Ana Silva', active: true, signup: '2026-01-10T09:00:00Z', tags: ['vip'] },
+      { id: 2, name: 'João Souza', active: false, signup: '2026-02-03T14:30:00Z', tags: [] },
+    ] }, null, 2),
+    'Config': JSON.stringify({ app: { name: 'store', port: 8080, debug: false, database: { host: 'db', pool: 10 } } }, null, 2),
+    'Orders': JSON.stringify({ orders: [
+      { id: 1000, customer: { name: 'Ana', city: 'Recife' }, items: [{ sku: 'KEYBOARD', qty: 1 }, { sku: 'MOUSE', qty: 2 }] },
+      { id: 1001, customer: { name: 'Bruno', city: 'Curitiba' }, items: [{ sku: 'CABLE', qty: 3 }] },
+    ] }, null, 2),
+  },
+};
+
+const $ = (id) => document.getElementById(id);
+const input = $('input'), output = $('output'), state = $('state'), size = $('size');
+const mode = $('mode'), example = $('example'), profile = $('profile'), tabs = $('tabs');
+$('version').textContent = `DION ${DION.version}`;
+
+const TABS = {
+  dion: [['json', 'JSON'], ['canonical', 'Canonical DION'], ['llm', 'llm profile'], ['guide', 'Guide for LLMs']],
+  json: [['dion', 'DION'], ['guide', 'Guide for LLMs'], ['back', 'Read back']],
+};
+let tab = 'json';
+const bytes = (t) => new TextEncoder().encode(t).length;
+
+function drawTabs() {
+  tabs.replaceChildren(...TABS[mode.value].map(([id, name]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.role = 'tab'; b.textContent = name; b.id = `tab-${id}`;
+    b.setAttribute('aria-selected', String(id === tab));
+    b.tabIndex = id === tab ? 0 : -1;
+    b.addEventListener('click', () => { tab = id; drawTabs(); update(); });
+    b.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      const list = TABS[mode.value].map(([i]) => i);
+      const k = (list.indexOf(tab) + (ev.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+      tab = list[k]; drawTabs(); update(); $(`tab-${tab}`).focus();
+    });
+    return b;
+  }));
+  output.setAttribute('aria-labelledby', `tab-${tab}`);
+}
+
+function drawExamples() {
+  example.replaceChildren(...Object.keys(EXAMPLES[mode.value]).map((name) => new Option(name, name)));
+  input.value = EXAMPLES[mode.value][example.value];
+  $('input-title').textContent = mode.value === 'dion' ? 'DION' : 'JSON';
+}
+
+function showError(err) {
+  state.className = 'status err';
+  if (err && err.code) {
+    state.textContent = `${err.code} at line ${err.line}, column ${err.column}`;
+    output.textContent = typeof err.format === 'function' ? err.format() : err.message;
+  } else {
+    state.textContent = 'error';
+    output.textContent = String(err && err.message || err);
+  }
+  size.textContent = '';
+}
+
+function update() {
+  const text = input.value;
+  try {
+    let out;
+    if (mode.value === 'dion') {
+      const doc = DION.parse(text);
+      const json = JSON.stringify(doc.data);
+      if (tab === 'json') out = JSON.stringify(doc.data, null, 2);
+      else if (tab === 'canonical') out = DION.stringify(doc);
+      else if (tab === 'llm') out = DION.stringify(doc, { profile: 'llm' });
+      else out = DION.llmGuide(DION.stringify(doc, { profile: 'llm' }));
+      size.textContent = `DION: ${bytes(text)} bytes · compact JSON: ${bytes(json)} bytes (${Math.round(bytes(text) / bytes(json) * 100)}% of JSON)`;
+    } else {
+      const data = JSON.parse(text);
+      const dion = DION.stringify(data, { profile: profile.value });
+      if (tab === 'dion') out = dion;
+      else if (tab === 'guide') out = DION.llmGuide(dion);
+      else out = JSON.stringify(DION.parse(dion).data, null, 2);
+      const json = JSON.stringify(data);
+      size.textContent = `compact JSON: ${bytes(json)} bytes · DION (${profile.value === 'llm' ? 'llm' : 'canonical'}): ${bytes(dion)} bytes (${Math.round(bytes(dion) / bytes(json) * 100)}% of JSON)`;
+    }
+    output.textContent = out;
+    state.className = 'status ok';
+    state.textContent = mode.value === 'dion' ? 'valid DION' : 'JSON converted';
+  } catch (err) {
+    showError(err);
+  }
+}
+
+let pending;
+input.addEventListener('input', () => { clearTimeout(pending); pending = setTimeout(update, 120); });
+input.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Tab' || ev.shiftKey) return; // Tab inserts 2 spaces (DION does not accept TAB in indentation); Shift+Tab leaves the field
+  ev.preventDefault();
+  input.setRangeText('  ', input.selectionStart, input.selectionEnd, 'end');
+  update();
+});
+mode.addEventListener('change', () => {
+  tab = TABS[mode.value][0][0];
+  $('profile-label').hidden = mode.value === 'dion';
+  drawExamples(); drawTabs(); update();
+});
+example.addEventListener('change', () => { input.value = EXAMPLES[mode.value][example.value]; update(); });
+profile.addEventListener('change', update);
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(output.textContent); $('copy').textContent = 'Copied'; }
+  catch { $('copy').textContent = 'No clipboard access'; }
+  setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
+});
+
+$('profile-label').hidden = true;
+drawExamples(); drawTabs(); update();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+// Fixture: table with a typed schema
+@Table[products] $name | #price | ?available | *updated
+Notebook Pro | 4500.00 | 1 | 2026-07-30T00:00:00Z
+Gaming Mouse | 299.99  | 1 | 2026-07-30T00:00:00Z
+USB Keyboard | 89.90   | 0 | 2026-07-29T00:00:00Z
+Monitor 4K   | 2100.00 | 1 | 2026-07-28T00:00:00Z

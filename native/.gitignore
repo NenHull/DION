@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+crates/**/target/
+experiments/**/target/
+# Binaries built by `npm run build`; CI builds them per platform.
+prebuilds/
+dist/
+*.tgz
+.env
+.DS_Store
+Thumbs.db

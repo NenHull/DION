@@ -1,0 +1,8 @@
+// Fixture: typed lists (Data Model §8) — items follow the scalar rules, ~ is null
+@Struct[lists]
+  #numbers = [1, 2.5, -3, 1e3]
+  #with_null = [1, ~, 3]
+  #empty = []
+  ?flags = [1, 0, 1]
+  *dates = [2026-01-01T00:00:00Z, 2026-07-29T23:42:00-03:00, ~]
+  #spaces = [  4 ,5  ]

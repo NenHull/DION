@@ -1,0 +1,196 @@
+(* ============================================================= *)
+(* DION (Data I/O Notation) — EBNF v1 (Formal)                  *)
+(* Matches the parser in src/parser/parser.js                   *)
+(* ============================================================= *)
+
+(* --- Document --- *)
+document       = { blank_line | comment } , { block , { blank_line | comment } } ;
+blank_line     = { whitespace } , line_break ;
+comment        = { whitespace } , "//" , { any_char } , line_break ;
+
+(* --- Block --- *)
+block          = directive_block ;   (* data outside a block is CONTENT_OUTSIDE_BLOCK *)
+
+directive_block = directive_line , { data_line }
+                | model_dir , { model_field | blank_line | comment } ;
+
+directive_line = route_dir | route_short | sign_dir | nonce_dir | schema_dir | encrypt_dir
+               | struct_dir | table_dir | blob_dir
+               | stream_dir ;
+
+(* --- Structural Directives --- *)
+struct_dir  = "@Struct[" , identifier , "]" , line_break ;
+table_dir   = "@Table[" , identifier , "]" , sp , { sp } , ( schema_def | nested_schema ) , line_break ;
+blob_dir    = "@Blob[" , identifier , "]" , line_break ;
+stream_dir  = "@Stream[" , identifier , "]" , sp , { sp } , schema_def , line_break ;
+model_dir   = "@Model[" , identifier , "]" , line_break ;
+
+(* --- Transport Directives (not part of the Data Model) --- *)
+route_dir   = "@Route[" , identifier , "]" , line_break ;
+(* Shortcut: method + endpoint in metadata.route; adds up with a @Route (per key) *)
+route_short = "@" , http_method , " " , { " " } , path , line_break ;
+http_method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS" ;
+path        = non_space_char , { any_char } ;
+
+(* --- Security Directives (not part of the Data Model) --- *)
+sign_dir    = "@Sign[" , algorithm , "] " , hash_hex , line_break ;
+encrypt_dir = "@Encrypt[" , algorithm , "]" , line_break ;
+(* Against replay: part of the signed text. RFC 3339 instant with a timezone. *)
+nonce_dir   = "@Nonce[" , rfc3339_datetime , "] " , nonce_id , line_break ;
+nonce_id    = nonce_char , { nonce_char } ;            (* 1 to 128 characters *)
+nonce_char  = letter | digit | "." | "_" | ":" | "-" ;
+(* Fingerprint of a @Model: SHA-256 of "DION-MODEL-1\n" + one field per line *)
+schema_dir  = "@Schema[" , identifier , "] " , 64 * hex_lower , line_break ;
+hex_lower   = digit | "a" | "b" | "c" | "d" | "e" | "f" ;
+
+(* --- Data Lines --- *)
+data_line   = assignment | untyped_field | object_decl | list_decl | record_list | close_marker | blob_line | table_row ;
+
+(* --- Variable Assignment: $name = value --- *)
+(* Spaces around "=" are optional: the llm profile writes a=1 *)
+assignment  = { " " } , type_symbol , identifier , { " " } , "=" , { " " } , value , line_break ;
+
+type_symbol = "$" | "#" | "?" | "*" | "%" | "&" ;
+
+(* --- Field without a symbol: name=value; type inferred from the value (spec §4) --- *)
+untyped_field = { " " } , untyped_key_start , { key_char } , "=" , value , line_break ;
+untyped_key_start = letter | digit | "_" | non_ascii_char ;
+
+(* --- @Model field: $name or $name[] (no "=" and no value) --- *)
+model_field = { " " } , type_symbol , identifier , [ "[]" ] , line_break ;
+
+(* --- Object Declaration: +name: --- *)
+object_decl = { " " } , "+" , identifier , ":" , line_break ;
+(* Empty object: object_decl followed by close_marker. A field in the SAME column
+   right after an object_decl is an AMBIGUOUS_INDENT error. *)
+
+(* --- List of records: +name[] schema and lines indented more --- *)
+list_decl   = { " " } , "+" , identifier , "[]" , " " , ( schema_def | nested_schema ) , line_break ,
+              { list_row | comment | blank_line } ;
+list_row    = { " " } , table_row ;   (* indentation greater than the list_decl's *)
+
+(* --- List of objects: +name: and "- " items, indented more (decision 3.6) --- *)
+record_list = { " " } , "+" , identifier , ":" , line_break ,
+              list_item , { list_item | comment | blank_line } ;
+list_item   = { " " } , "-" , ( line_break                          (* fields on the lines below *)
+                              | " " , { " " } , item_first_line ) ,  (* 1st field on the same line *)
+              { item_field_line } ;
+item_first_line = assignment | untyped_field | object_decl | list_decl | record_list ;
+item_field_line = data_line ;          (* indentation greater than the "-"'s *)
+(* A @Struct whose 1st data line is a list_item is a top-level list:
+   struct_dir , list_item , { list_item | comment | blank_line } *)
+
+(* --- Closing Marker (optional): -- --- *)
+close_marker = { " " } , "--" , line_break ;
+
+(* --- Blob Line: > text --- *)
+blob_line   = ">" , " " , { any_char } , line_break ;
+
+(* --- Table Row: val1 | val2 | val3 --- *)
+(* Spaces around "|" are optional: the llm profile writes a|b *)
+table_row   = cell , { pipe , cell } , line_break ;
+pipe        = { " " } , "|" , { " " } ;
+
+(* --- Values --- *)
+value       = null_val | boolean_val | number_val | datetime_val
+            | string_quoted | string_unquoted | array_val | map_val | set_val
+            | number_list | boolean_list | datetime_list ;  (* typed lists only after #, ? and * *)
+
+null_val      = "~" ;
+boolean_val   = "1" | "0" ;
+number_val    = [ "-" ] , digits , [ "." , digits ] , [ exponent ] ;
+exponent      = ( "e" | "E" ) , [ "-" | "+" ] , digits ;
+datetime_val  = date , "T" , time , timezone ;
+date          = digit4 , "-" , digit2 , "-" , digit2 ;
+time          = digit2 , ":" , digit2 , ":" , digit2 , [ "." , digits ] ;
+timezone      = "Z" | ( ( "+" | "-" ) , digit2 , ":" , digit2 ) ;
+
+string_unquoted = { any_char_except_newline } ;
+string_quoted   = '"' , { quoted_char } , '"' ;
+quoted_char     = escape_seq | any_char_except_quote ;
+escape_seq      = "\\" , ( "\\" | "n" | "r" | "t" | "|" | "," | ":" | "[" | "]" | '"' ) ;
+
+array_val   = "[" , [ value , { "," , { " " } , value } ] , "]" ;
+(* Typed lists (#k, ?k, *k in @Struct/@Route): scalar items, ~ is null *)
+number_list   = "[" , [ list_num , { "," , { " " } , list_num } ] , "]" ;
+boolean_list  = "[" , [ list_bool , { "," , { " " } , list_bool } ] , "]" ;
+datetime_list = "[" , [ list_dt , { "," , { " " } , list_dt } ] , "]" ;
+list_num      = { " " } , ( null_val | number_val ) , { " " } ;
+list_bool     = { " " } , ( null_val | boolean_val ) , { " " } ;
+list_dt       = { " " } , ( null_val | datetime_val ) , { " " } ;
+map_val     = kv_pair , { "," , { " " } , kv_pair } ;
+(* After &: &tags = [a, b] *)
+set_val     = "[" , [ item , { "," , { " " } , item } ] , "]" ;
+kv_pair     = identifier , ":" , raw_text ;
+
+(* --- Table Schema --- *)
+schema_def  = schema_col , { pipe , schema_col } ;
+schema_col  = type_symbol , identifier , [ "[]" ] ;
+(* With "[]": list column (decision 3.8), only for $ # ? *. The cell is list_cell. *)
+list_cell   = "~" | "" | array_val | number_list | boolean_list | datetime_list ;  (* according to the symbol *)
+
+(* --- Nested header (decision 3.7): used when some column starts
+       with "+". Applies to @Table and +name[]; not to @Stream. --- *)
+nested_schema = nested_col , { { " " } , "|" , { " " } , nested_col } ;
+nested_col    = type_symbol , nested_name , [ "[]" ]                     (* 1 cell; with [] it is list_cell *)
+              | "+" , nested_name , "(" , object_cols , ")"                (* object: its cells *)
+              | "+" , nested_name , "[]" , "(" , nested_schema , ")" ;     (* list: 0 cells *)
+object_cols   = nested_col , { { " " } , "|" , { " " } , nested_col } ;   (* no list inside *)
+nested_name   = name_char , { name_char } ;    (* no | ( ) [ ]; spaces at the ends are ignored *)
+name_char     = (* any character except | ( ) [ ] and a line break *) ;
+(* Lines: one record per line (the cells of every object level,
+   in order); if the level has a list, the items come on the following lines, all
+   in the same column, indented more than the record. At most one list per
+   level; the record needs at least one cell. *)
+
+(* --- Primitives --- *)
+identifier  = letter , { letter | digit | "_" | "-" } ;
+algorithm   = { letter | digit | "-" | "_" } ;
+hash_hex    = hex_digit , { hex_digit } ;
+rfc3339_datetime = datetime_val ;
+key_char    = (* any character except =, a space and a line break *) ;
+non_ascii_char = (* any character above U+007F *) ;
+non_space_char = (* any character except a space and a line break *) ;
+sp          = " " ;
+raw_text    = { any_char_except_newline } ;
+cell        = { any_char_except_pipe_newline } ;
+item        = { any_char_except_comma_bracket } ;
+digits      = digit , { digit } ;
+digit4      = digit , digit , digit , digit ;
+digit2      = digit , digit ;
+
+letter      = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j"
+            | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t"
+            | "u" | "v" | "w" | "x" | "y" | "z"
+            | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J"
+            | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T"
+            | "U" | "V" | "W" | "X" | "Y" | "Z" ;
+digit       = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+hex_digit   = digit | "a" | "b" | "c" | "d" | "e" | "f"
+                    | "A" | "B" | "C" | "D" | "E" | "F" ;
+whitespace  = " " ;   (* TAB is forbidden in indentation *)
+line_break  = "\n" | "\r\n" ;
+any_char    = (* any Unicode character except a line break *) ;
+any_char_except_newline = (* any character except \n and \r *) ;
+any_char_except_quote   = (* any character except " and \n *) ;
+any_char_except_pipe_newline = (* any character except | and \n *) ;
+any_char_except_comma_bracket = (* any character except , ] and \n *) ;
+
+(* ============================================================= *)
+(* Indentation Rules (not expressible in pure EBNF)             *)
+(* ============================================================= *)
+(*
+  1. Indentation uses ONLY spaces (TAB = DionSyntaxError).
+  2. A new indentation level must be GREATER than the parent level.
+  3. Going back can only point to a previously opened level.
+  4. The -- marker is optional; the canonical stringifier emits it only after
+     an empty object (+obj: followed by --).
+  5. -- contradicting the indentation = DionSyntaxError.
+  6. "- " item: the item's fields are indented more than the "-"; the 1st field
+     on the dash's line has the column of the text after "- ". An item outside a
+     list or a list field outside an item = INVALID_LIST_ITEM.
+  7. Nested header: the records of a level sit in the same column; the
+     list's items, right below the record and indented more than it. Indentation
+     that matches no level, or a line indented more with no list in the
+     header = INVALID_LIST_ROW.
+*)

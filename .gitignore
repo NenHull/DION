@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+*.vsix
+.env
+.DS_Store
+Thumbs.db
+dist/
+*.tgz
+benchmark-results/
+benchmark/results/
+benchmark/llm/results/

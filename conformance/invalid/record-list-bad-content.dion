@@ -1,0 +1,4 @@
+// INVALID: after "- " comes a field of the item, not loose text (INVALID_LIST_ITEM)
+@Struct[p]
+  +items:
+    - Notebook
