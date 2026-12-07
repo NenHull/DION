@@ -375,7 +375,7 @@ With the optional Rust accelerator (`dion-notation-native`, in [`native/`](nativ
 - [Status: what works and what is missing](docs/STATUS.md)
 - [Build and release](docs/BUILD.md)
 - [Changelog](CHANGELOG.md)
-- [Benchmarks](docs/EVIDENCE.md) ([with charts](docs/evidence.html))
+- [Benchmarks](docs/EVIDENCE.md) ([with charts](https://nenhull.github.io/DION/evidence.html))
 - [DION for LLMs: tokens and accuracy](docs/LLM_TOKENS.md)
 - [Architecture decisions (ADRs)](docs/adr/)
 

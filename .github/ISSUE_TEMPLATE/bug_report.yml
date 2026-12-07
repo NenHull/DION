@@ -1,0 +1,26 @@
+name: Bug report
+description: DION reads, writes or validates something wrongly, or crashes.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected and what you got (paste the error).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Document or code that reproduces it
+      description: The smallest DION document or snippet that shows the problem.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "dion-notation, dion-notation-native (or \"not installed\") and Node, e.g. 2.0.0-alpha.1, 2.0.0-alpha.2, Node 22"
+    validations:
+      required: true

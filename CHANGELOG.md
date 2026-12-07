@@ -4,7 +4,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The pr
 
 ## [Unreleased]
 
-These changes ship in `dion-notation-native` 2.0.0-alpha.2. The `dion-notation` package is unchanged.
+## [native 2.0.0-alpha.2]
+
+Only `dion-notation-native` changed. `dion-notation` stays at 2.0.0-alpha.1.
 
 ### Fixed
 - Rust accelerator: a panic in the Rust code no longer ends the Node process. Every exported function catches it and answers as for a document it does not read (an error, `valid: false` or no shape match), so the JavaScript parser reads the document.
