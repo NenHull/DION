@@ -64,8 +64,8 @@ jobs:
           - { target: darwin-arm64, os: macos-15 }
           - { target: win32-x64, os: windows-latest }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
@@ -95,7 +95,7 @@ jobs:
             console.log("ok", process.platform, process.arch);
           '
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.target }}
           path: native/prebuilds/
@@ -115,12 +115,12 @@ jobs:
     env:
       DION_NATIVE_PATH: ${{ github.workspace }}/native
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: native-${{ matrix.target }}
           path: native/prebuilds
@@ -146,13 +146,13 @@ jobs:
     needs: [build, parity]
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
 
       - name: Gather the binaries of every platform
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: native-*
           path: native/prebuilds
@@ -161,7 +161,7 @@ jobs:
       - name: Create and check the tarball
         run: node scripts/verify-package.js --platforms "$ALL_PLATFORMS"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: dion-notation-native-npm-package
           path: native/dist/dion-notation-native-*.tgz
@@ -178,13 +178,13 @@ jobs:
       id-token: write
     environment: npm-release
     steps:
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           registry-url: https://registry.npmjs.org
 
       - name: Download this run's tarball
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: dion-notation-native-npm-package
           path: dist
