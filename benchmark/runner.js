@@ -121,7 +121,7 @@ function saveResults(allProfiles, env) {
   const report = {
     meta: {
       tool: 'dion-benchmark',
-      version: '2.0.0-alpha.1',
+      version: require('../package.json').version,
       timestamp: env.timestamp,
       warmup: WARMUP,
       iterations: ITERATIONS,

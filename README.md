@@ -26,7 +26,7 @@ Besides the JSON types, DION has DateTime, Map, Set, Table and Blob, and a docum
 npm install dion-notation@next
 ```
 
-The current version, `2.0.0-alpha.1`, is a preview published under the `next` tag. It is plain JavaScript with no dependencies. The optional Rust accelerator, `dion-notation-native`, reads large tables and repeated structs faster (`npm install dion-notation@next dion-notation-native@next`); its code is in [`native/`](native/). Everything works without it.
+The current version, `2.0.0-alpha.2`, is a preview published under the `next` tag. It is plain JavaScript with no dependencies. The optional Rust accelerator, `dion-notation-native`, reads large tables and repeated structs faster (`npm install dion-notation@next dion-notation-native@next`); its code is in [`native/`](native/). Everything works without it.
 
 ## Quick start
 

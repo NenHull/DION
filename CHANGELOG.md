@@ -4,6 +4,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While 
 
 ## [Unreleased]
 
+## [2.0.0-alpha.2] and [native 2.0.0-alpha.3]
+
 ### Changed
 - `mode` accepts only `'strict'`. `'compatible'` and `'lossless'` did nothing and turned off every fast path; they are now a `TypeError`. The unused stringify options `canonical` and `emitCloseMarker` are gone (use `profile`).
 - Numbers accept only the decimal form of the spec: `0x10`, `0b10`, `0o10`, `.5` and `5.` are `INVALID_NUMBER`, in JavaScript and in Rust.

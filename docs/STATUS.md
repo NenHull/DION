@@ -1,6 +1,6 @@
 # Status
 
-`dion-notation@2.0.0-alpha.1` and `dion-notation-native@2.0.0-alpha.2` are on npm as previews: `npm install dion-notation@next`.
+`dion-notation@2.0.0-alpha.2` and `dion-notation-native@2.0.0-alpha.3` are on npm as previews: `npm install dion-notation@next`.
 
 ## What works
 

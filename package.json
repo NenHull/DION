@@ -1,6 +1,6 @@
 {
   "name": "dion-notation",
-  "version": "2.0.0-alpha.1",
+  "version": "2.0.0-alpha.2",
   "description": "DION (Data I/O Notation): a typed, compact text format for data, with a JSON-like API. Fewer LLM tokens than JSON and TOON, and reads about as fast as JSON.parse.",
   "main": "src/index.js",
   "types": "./types/index.d.ts",
