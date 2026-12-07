@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo/dion-logo-dark.svg">
-    <img src="docs/img/logo/dion-logo.svg" alt="DION" width="320">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NenHull/DION/main/docs/img/logo/dion-logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/NenHull/DION/main/docs/img/logo/dion-logo.svg" alt="DION" width="320">
   </picture>
 </p>
 
@@ -18,7 +18,11 @@ DION is a typed text format for data, configuration and requests, with an API th
 
 I built it for two reasons. I wanted to spend fewer tokens when I send data to a language model, and I didn't want to pay for that with speed: reading DION had to be about as fast as `JSON.parse`. TOON already existed, and I knew it, but I wanted to see if I could go a bit further. On the data I measured, DION uses fewer tokens than TOON and reads faster, and it keeps the types.
 
-Besides the JSON types, DION has DateTime, Map, Set, Table and Blob, and a document can carry transport metadata such as a route or a signature. Because the data model is different, DION can't take JSON's place unchanged. `DION.fromJSON` and `DION.toJSON` convert between the two and document what gets lost.
+Besides the JSON types, DION has DateTime, Map, Set, Table and Blob, and a document can carry transport metadata such as a route or a signature. Because the data model is different, DION can't take JSON's place unchanged. `dion convert` and [`src/conversion/json.js`](src/conversion/json.js) (`fromJSON` / `toJSON`) convert between the two and document what gets lost.
+
+- **Fewer LLM tokens (`o200k_base`):** 67%–72% of compact JSON on tables, and **67%** on nested orders with a customer and items (vs **103%** for TOON), with a dynamic syntax guide (`DION.llmGuide`) of 25–54 tokens.
+- **Fast parsing:** ~1.0x–1.1x `JSON.parse` on `@Table` in plain JavaScript with zero dependencies (3x–12x faster than YAML and TOON in [`docs/EVIDENCE.md`](docs/EVIDENCE.md) §8), and up to **2.4x faster than `JSON.parse`** with the optional Rust accelerator.
+- **Constrained generation for local LLMs:** `DION.toGBNF` compiles a `@Model` into a GBNF grammar for llama.cpp/vLLM/SGLang (**20/20** valid outputs on Qwen2.5 1.5B vs **0/20** with a prompt guide alone).
 
 ## Installation
 

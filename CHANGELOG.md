@@ -25,14 +25,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While 
 - The Express middleware called `next()` inside its own `try`, so an error from the route was answered as a parse error.
 - Two top-level values that are not objects each became a `@Struct[data]` and only the last one was read back; they now share one block.
 - A `Map` was written as an empty object.
-- `stringify` refuses `NaN` and `Infinity` (it wrote them, and the parser refused the result), writes a top-level `Set` into `@Struct[data]` instead of an empty block, sorts `%` maps with `propertyOrder: 'sorted'` and keeps trailing spaces on the last line of a `@Blob`.
-- `@Table[`, `@Stream[` and `@Sign[` without `]` are a syntax error (`@Sign` was read with a wrong algorithm).
-- `DION.llmGuide` described `&` as base64 bytes; it is a set. `llmGuide` is now a named ESM export.
-- The table mirror keeps row and columnar readers in separate caches.
-- `DION.llmGuide` documented `&` as base64 bytes instead of a set, and `llmGuide` was missing from the named ESM exports (`src/index.mjs`).
+- `DION.llmGuide` described `&` as base64 bytes; it is a set. `llmGuide` is now a named ESM export (`src/index.mjs`).
 - Separated the row and columnar reader caches in `src/table-mirror.js` (removing the raw NUL byte key prefix).
 - Unclosed `[` in `@Sign`, `@Table` and `@Stream` directives now raises `UNEXPECTED_DIRECTIVE`, and `DION.parseTable` raises `INVALID_LIST_ROW` on invalid table lines (matching `DION.parse`).
-- `DION.stringify` now refuses non-finite numbers (`NaN`, `Infinity`, `-Infinity`), keeps top-level `Set` values instead of writing an empty struct, sorts keys inside compact `%` maps when `propertyOrder: 'sorted'`, and preserves trailing spaces on the last line of a `@Blob`.
+- `DION.stringify` now refuses non-finite numbers (`NaN`, `Infinity`, `-Infinity`), keeps top-level `Set` values in `@Struct[data]` instead of writing an empty block, sorts keys inside compact `%` maps when `propertyOrder: 'sorted'`, and preserves trailing spaces on the last line of a `@Blob`.
 - The Express middleware now matches only the exact `application/dion` media type (ignoring subtypes like `application/dion+dxb`).
 - `DION.toGBNF` now excludes `\t` alongside spaces in text, table-cell, list-item and map-key rules.
 - `encodeTableV3` now refuses mixed-type columns with a `TypeError`, and `decodeTable` rejects truncated DXB v1/v2 streams missing `OP.END`.
