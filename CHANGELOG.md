@@ -4,7 +4,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The pr
 
 ## [Unreleased]
 
+These changes ship in `dion-notation-native` 2.0.0-alpha.2. The `dion-notation` package is unchanged.
+
 ### Fixed
+- Rust accelerator: a panic in the Rust code no longer ends the Node process. Every exported function catches it and answers as for a document it does not read (an error, `valid: false` or no shape match), so the JavaScript parser reads the document.
 - Rust accelerator: a date with a multi-byte character near its end (such as a no-break space before the offset) made the parser panic, which ended the Node process. It now gives the usual date error.
 - Rust accelerator: `--` after an empty object (`+k:` then `--`) closed two levels instead of one, so a field that followed at an in-between indentation landed in the wrong object; and a comment at a shallower column closed the open objects. Both now behave as in JavaScript.
 

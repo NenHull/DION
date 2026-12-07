@@ -59,3 +59,11 @@ test('inspectHeader reads the 6-byte fast header and TLV', () => {
   assert.equal(parsed.payloadLen, 64);
   assert.equal(parsed.bytesRead, 12);
 });
+
+test('a Rust panic reaches JS as DEFER_TO_REFERENCE instead of ending the process', () => {
+  const binding = require('../index.js');
+  assert.throws(() => binding.panicGuardSelfTest(), /^Error: \[DEFER_TO_REFERENCE\] Internal error in the Rust accelerator \(panic guard self-test\)/);
+  // The process is still running and the addon still answers.
+  const doc = DION.parse('@Table[items] #price\n1\n2\n');
+  assert.deepEqual(doc.data.items.map((row) => row.price), [1, 2]);
+});

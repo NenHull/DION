@@ -1,6 +1,6 @@
 {
   "name": "dion-notation-native",
-  "version": "2.0.0-alpha.1",
+  "version": "2.0.0-alpha.2",
   "description": "Optional Rust (N-API) accelerator for DION: reads @Table and repeated-shape structs faster. dion-notation works without it.",
   "repository": {
     "type": "git",

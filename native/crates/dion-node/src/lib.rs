@@ -5,6 +5,33 @@ use dion_core::{parse_table_columnar, parse_fast_header, parse_document, validat
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+/// Runs `f` and turns a Rust panic into `Err(message)`. A panic that crossed
+/// the N-API boundary would abort the Node process; caught here, it becomes an
+/// answer the JS side already handles (an error, `valid: false` or no match),
+/// and the JS parser, which is the reference, reads the document.
+fn caught<T>(f: impl FnOnce() -> T) -> std::result::Result<T, String> {
+    catch_unwind(AssertUnwindSafe(f)).map_err(|payload| {
+        payload.downcast_ref::<&str>().map(|s| s.to_string())
+            .or_else(|| payload.downcast_ref::<String>().cloned())
+            .unwrap_or_else(|| "unknown panic".to_string())
+    })
+}
+
+fn panic_error(msg: &str) -> Error {
+    Error::new(
+        Status::GenericFailure,
+        format!("[DEFER_TO_REFERENCE] Internal error in the Rust accelerator ({}); handled by the reference parser", msg),
+    )
+}
+
+/// `caught` for functions that return `Result`: a panic becomes a
+/// DEFER_TO_REFERENCE error, which the JS side redoes with its own parser.
+fn guard<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
+    caught(f).unwrap_or_else(|msg| Err(panic_error(&msg)))
+}
+
 fn buf_to_str(buf: &Buffer) -> Result<String> {
     std::str::from_utf8(buf.as_ref())
         .map(|s| s.to_string())
@@ -50,14 +77,14 @@ fn unescape_str(raw: &str) -> String {
 /// instead of Array<String>, which cuts GC allocations for the consumer.
 #[napi]
 pub fn parse_table_native(env: Env, input: String) -> Result<JsObject> {
-    _parse_table_impl(env, &input)
+    guard(|| _parse_table_impl(env, &input))
 }
 
 /// Variant that takes a Buffer directly (zero-copy UTF-8).
 #[napi]
 pub fn parse_table_native_buf(env: Env, buf: Buffer) -> Result<JsObject> {
     let text = buf_to_str(&buf)?;
-    _parse_table_impl(env, &text)
+    guard(|| _parse_table_impl(env, &text))
 }
 
 fn _parse_table_impl(env: Env, input: &str) -> Result<JsObject> {
@@ -156,14 +183,14 @@ fn _parse_table_impl(env: Env, input: &str) -> Result<JsObject> {
 /// Returns { metadata: object, data: object }, the same shape as the JS parser.
 #[napi]
 pub fn parse_document_native(env: Env, input: String) -> Result<JsObject> {
-    _parse_document_impl(env, &input)
+    guard(|| _parse_document_impl(env, &input))
 }
 
 /// Variant with a Buffer input.
 #[napi]
 pub fn parse_document_native_buf(env: Env, buf: Buffer) -> Result<JsObject> {
     let text = buf_to_str(&buf)?;
-    _parse_document_impl(env, &text)
+    guard(|| _parse_document_impl(env, &text))
 }
 
 fn _parse_document_impl(env: Env, input: &str) -> Result<JsObject> {
@@ -248,7 +275,16 @@ pub fn validate_native_buf(env: Env, buf: Buffer) -> Result<JsObject> {
 
 fn _validate_impl(env: Env, input: &str) -> Result<JsObject> {
     let mut obj = env.create_object()?;
-    match validate_document(input) {
+    // A panic answers "not valid": validate() then asks the JS parser.
+    let checked = match caught(|| validate_document(input)) {
+        Ok(result) => result,
+        Err(msg) => {
+            obj.set("valid", env.get_boolean(false)?)?;
+            obj.set("error", env.create_string(&panic_error(&msg).reason)?)?;
+            return Ok(obj);
+        }
+    };
+    match checked {
         Ok(()) => {
             obj.set("valid", env.get_boolean(true)?)?;
             obj.set("error", env.get_null()?)?;
@@ -268,8 +304,8 @@ fn _validate_impl(env: Env, input: &str) -> Result<JsObject> {
 
 #[napi]
 pub fn parse_fast_header_native(env: Env, buf: Buffer) -> Result<JsObject> {
-    let (hdr, read_bytes) = parse_fast_header(&buf)
-        .map_err(|e| Error::new(Status::InvalidArg, e.to_string()))?;
+    let (hdr, read_bytes) = guard(|| parse_fast_header(&buf)
+        .map_err(|e| Error::new(Status::InvalidArg, e.to_string())))?;
 
     let mut obj = env.create_object()?;
     obj.set("version",   env.create_int32(hdr.version as i32)?)?;
@@ -363,14 +399,14 @@ use napi::bindgen_prelude::Uint32Array;
 
 #[napi]
 pub fn parse_table_typed_native(env: Env, input: String) -> Result<JsUnknown> {
-    _parse_table_typed_impl(env, &input)
+    guard(|| _parse_table_typed_impl(env, &input))
 }
 
 #[napi]
 pub fn parse_table_typed_native_buf(env: Env, buf: Buffer) -> Result<JsUnknown> {
     let text = std::str::from_utf8(buf.as_ref())
         .map_err(|e| Error::new(Status::InvalidArg, format!("Buffer is not valid UTF-8: {}", e)))?;
-    _parse_table_typed_impl(env, text)
+    guard(|| _parse_table_typed_impl(env, text))
 }
 
 /// A limit from JS (a number, may be Infinity) → usize.
@@ -392,11 +428,11 @@ pub fn parse_table_typed_native_limits(
         max_table_rows: limit_from_js(max_table_rows),
     };
     match input {
-        Either::A(text) => _parse_table_typed_with(env, &text, &limits),
+        Either::A(text) => guard(|| _parse_table_typed_with(env, &text, &limits)),
         Either::B(buf) => {
             let text = std::str::from_utf8(buf.as_ref())
                 .map_err(|e| Error::new(Status::InvalidArg, format!("Buffer is not valid UTF-8: {}", e)))?;
-            _parse_table_typed_with(env, text, &limits)
+            guard(|| _parse_table_typed_with(env, text, &limits))
         }
     }
 }
@@ -492,7 +528,7 @@ pub fn register_shape(pattern: JsString, ends: Uint32Array, symbols: String, lin
         && ends.windows(2).all(|w| w[0] <= w[1])
         && ends.last().map_or(false, |&e| e as usize == pattern.len());
     if !consistent {
-        return Err(Error::new(Status::InvalidArg, "Formato inconsistente".to_string()));
+        return Err(Error::new(Status::InvalidArg, "Inconsistent shape".to_string()));
     }
     let shape = Shape { pattern, ends, symbols, line_limits };
     Ok(SHAPES.with(|cell| {
@@ -533,10 +569,11 @@ pub fn match_shapes(
             napi::sys::napi_get_value_string_utf16(env.raw(), text.raw(), buf.as_mut_ptr(), len + 1, &mut written)
         };
         if status != napi::sys::Status::napi_ok {
-            return Err(Error::new(Status::InvalidArg, "Falha ao ler o texto".to_string()));
+            return Err(Error::new(Status::InvalidArg, "Could not read the text".to_string()));
         }
         let text = &buf[..written];
-        Ok(SHAPES.with(|scell| {
+        // A panic counts as no match (-1): the document goes to the JS parser.
+        Ok(caught(|| SHAPES.with(|scell| {
             let shapes = scell.borrow();
             for (i, &id) in ids.iter().enumerate() {
                 if let Some(Some(shape)) = shapes.get(id as usize) {
@@ -544,6 +581,14 @@ pub fn match_shapes(
                 }
             }
             -1
-        }))
+        })).unwrap_or(-1))
     })
+}
+
+/// Test hook: panics inside the same guard the exports use, so the tests can
+/// check that a panic reaches JS as a DEFER_TO_REFERENCE error and the process
+/// keeps running.
+#[napi]
+pub fn panic_guard_self_test() -> Result<()> {
+    guard(|| panic!("panic guard self-test"))
 }
