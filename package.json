@@ -1,7 +1,7 @@
 {
   "name": "dion-notation",
   "version": "2.0.0-alpha.1",
-  "description": "DION (Data I/O Notation) — a typed, compact text format for data, configuration and requests. A JSON-like API with an extended data model.",
+  "description": "DION (Data I/O Notation): a typed, compact text format for data, with a JSON-like API. Fewer LLM tokens than JSON and TOON, and reads about as fast as JSON.parse.",
   "main": "src/index.js",
   "types": "./types/index.d.ts",
   "module": "./src/index.mjs",
@@ -74,13 +74,20 @@
     "build:browser": "node scripts/build-browser.js"
   },
   "keywords": [
-    "serialization",
-    "data-format",
-    "typed-format",
-    "binary-protocol",
     "dion",
-    "dxb",
-    "configuration"
+    "data-format",
+    "serialization",
+    "json",
+    "json-alternative",
+    "llm",
+    "tokens",
+    "token-optimization",
+    "prompt",
+    "toon",
+    "typed",
+    "parser",
+    "configuration",
+    "dxb"
   ],
   "author": "NenHull (https://github.com/NenHull)",
   "repository": {
