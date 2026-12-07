@@ -55,7 +55,7 @@ JS × Rust parity and the Rust core tests run in `native/` (`npm test` and `npm 
 
 ## 5. CI (`.github/workflows/ci.yml`)
 
-Runs on `ubuntu-latest`/`macos-latest`/`windows-latest` × Node 18/20/22:
+Runs on `ubuntu-latest` and `windows-latest` × Node 18/20/22, and on `macos-latest` with Node 22:
 
 1. `npm ci` (dependencies locked by `package-lock.json`)
 2. `npm test`
