@@ -8,8 +8,8 @@ description = "Node.js N-API bindings for dion-core"
 crate-type = ["cdylib"]
 
 [dependencies]
-napi = { version = "2.16", default-features = false, features = ["napi4"] }
-napi-derive = "2.16"
+napi = { version = "3.12", default-features = false, features = ["napi4"] }
+napi-derive = "3.7"
 dion-core = { path = "../dion-core" }
 
 [build-dependencies]
