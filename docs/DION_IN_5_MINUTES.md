@@ -8,7 +8,7 @@ DION is a text format for data, like JSON, with two differences you notice day t
 In tables and nested data DION takes 36% to 58% of JSON's bytes, tables read about as fast as with `JSON.parse`, and a prompt costs fewer tokens. To try it with nothing installed beyond the package, run `npm run playground` and open the file it prints.
 
 ```bash
-npm install dion-notation
+npm install dion-notation@next
 ```
 
 ## 1. A table

@@ -22,7 +22,7 @@ DION is plain JavaScript: the `dion-notation` package has no Rust, no binary and
 
 DION works without the accelerator. When it is installed, `@Table` and structs with a repeated shape read faster, and if the Rust side fails on an input the JS parser, which is the reference, reads it again. The nested header and list columns are always read by JS.
 
-- To use the published accelerator: `npm install dion-notation dion-notation-native`.
+- To use the published accelerator: `npm install dion-notation@next dion-notation-native@next` (while the versions are previews).
 - To use one you built locally without installing it, set `DION_NATIVE_PATH=native` (handy for benchmarks).
 - `DION_DISABLE_NATIVE=1` turns the accelerator off even when it is present.
 

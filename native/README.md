@@ -2,13 +2,13 @@
 
 The Rust code behind the optional `dion-notation-native` package. DION itself is JavaScript (the repository root) and works without it. With the accelerator installed, `dion-notation` reads faster:
 
-- `@Table` with 1,000 rows or more: 1.1x to 2.4x faster than `JSON.parse` (1.8x to 2.7x from a `Buffer`). JavaScript alone is 3.1x to 4.6x slower.
+- `@Table` with 1,000 rows or more: 1.1x to 2.4x faster than `JSON.parse` (1.8x to 2.7x from a `Buffer`).
 - Structs with a repeated shape: 1.2x to 1.7x faster than `JSON.parse`.
 
 Numbers and method in [`docs/EVIDENCE.md`](../docs/EVIDENCE.md) §4.
 
 ```bash
-npm install dion-notation dion-notation-native
+npm install dion-notation@next dion-notation-native@next
 ```
 
 The API does not change: `dion-notation` detects the accelerator (`DION.isNativeAvailable()`) and uses it where it helps. Any Rust error is redone in the JavaScript parser, which is the reference. The nested header and list columns are always read by JavaScript. `DION_DISABLE_NATIVE=1` turns the accelerator off.
