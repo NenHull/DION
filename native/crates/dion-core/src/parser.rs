@@ -1157,8 +1157,10 @@ pub(crate) fn cast_datetime(raw: &str) -> Result<Value<'_>, ParseError> {
     }
     let has_tz = trimmed.ends_with('Z') || trimmed.ends_with('z') || {
         if trimmed.len() >= 6 {
-            let tz_part = &trimmed[trimmed.len() - 6..];
-            let bytes = tz_part.as_bytes();
+            // Bytes, not a str slice: the last 6 bytes can start inside a
+            // multi-byte character (e.g. a no-break space), which would panic.
+            let all = trimmed.as_bytes();
+            let bytes = &all[all.len() - 6..];
             (bytes[0] == b'+' || bytes[0] == b'-') && bytes[3] == b':'
         } else {
             false
@@ -1459,6 +1461,14 @@ mod tests {
         ] {
             assert_eq!(parse_document(bad).unwrap_err().code, "INVALID_LIST_ITEM", "{bad}");
         }
+    }
+
+    #[test]
+    fn test_datetime_multibyte_near_end_does_not_panic() {
+        // The timezone check looks at the last 6 bytes; a no-break space there
+        // used to split a character and panic.
+        assert!(cast_datetime("2026-12-31T23:59:59.5+\u{a0}03:00").is_err());
+        assert!(parse_document("@Struct[s]\n  *d = 2026-12-31T23:59:59.5+\u{a0}03:00\n").is_err());
     }
 
     #[test]
