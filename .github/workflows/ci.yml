@@ -99,7 +99,7 @@ jobs:
       - name: Publish only the artifact produced in this run (pre-releases go to the next tag)
         shell: bash
         run: |
-          file=$(ls dist/dion-notation-*.tgz)
+          file=./$(ls dist/dion-notation-*.tgz)
           case "$file" in
             *-alpha*|*-beta*|*-rc*) tag=next ;;
             *) tag=latest ;;

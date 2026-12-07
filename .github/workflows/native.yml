@@ -193,7 +193,7 @@ jobs:
         shell: bash
         working-directory: .
         run: |
-          file=$(ls dist/dion-notation-native-*.tgz)
+          file=./$(ls dist/dion-notation-native-*.tgz)
           case "$file" in
             *-alpha*|*-beta*|*-rc*) tag=next ;;
             *) tag=latest ;;
