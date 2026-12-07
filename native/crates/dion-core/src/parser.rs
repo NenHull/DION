@@ -428,16 +428,31 @@ fn struct_block<'a>(
         // Next block directive: end of the struct
         if ch == b'@' { break; }
 
+        // Comments never close an object (JS skips them before looking at the
+        // indentation), whatever their column.
+        if ch == b'/' && src.get(peek_pos + 1) == Some(&b'/') {
+            scanner.read_line();
+            continue;
+        }
+
+        // `--` closes the innermost open object, whatever its column, as in JS
+        // (it pops one level). Consuming it here keeps the enclosing block from
+        // seeing the same line and closing a second level.
+        if ch == b'-' && src.get(peek_pos + 1) == Some(&b'-') {
+            scanner.read_line();
+            // At the top of the block no object is open: JS ignores the `--`.
+            if parent_indent.is_none() { continue; }
+            break;
+        }
+
         // A nested block only takes lines deeper than the line that opened
         // it. Lines at the same level belong to the parent object.
         if let Some(parent) = parent_indent {
             if ch != b'\n' && ch != b'\r' && indent <= parent {
                 // `+obj:` with no fields followed by a field in the SAME column: ambiguous
                 // (decision 3.1), same as `_checkAmbiguousIndent` in JS.
-                // An intentionally empty object: `+obj:` followed by `--`.
-                let is_comment = ch == b'/' && src.get(peek_pos + 1) == Some(&b'/');
-                let is_close = ch == b'-' && src.get(peek_pos + 1) == Some(&b'-');
-                if check_ambiguous && obj.is_empty() && indent == parent && !is_comment && !is_close && ch != b'@' && ch != b'>' {
+                // (Comments and `--` were handled above.)
+                if check_ambiguous && obj.is_empty() && indent == parent && ch != b'>' {
                     return Err(ParseError::new("AMBIGUOUS_INDENT",
                         "An object with no fields is followed by a field in the same column")
                         .with_location(line, column, offset)
@@ -452,16 +467,6 @@ fn struct_block<'a>(
 
         match scanner.peek() {
             None | Some(b'\n') | Some(b'\r') => { scanner.advance(); }
-            Some(b'/') if scanner.peek_at(1) == Some(b'/') => {
-                scanner.read_line();
-            }
-            Some(b'-') if scanner.peek_at(1) == Some(b'-') => {
-                scanner.read_line(); // explicit close
-                // At the top of the block no object is open: JS ignores the `--`
-                // (Rust used to end the block and drop the rest).
-                if parent_indent.is_none() { continue; }
-                break;
-            }
             Some(b'+') => {
                 // Sub-object: +name:
                 scanner.advance(); // consume '+'
@@ -1454,6 +1459,20 @@ mod tests {
         ] {
             assert_eq!(parse_document(bad).unwrap_err().code, "INVALID_LIST_ITEM", "{bad}");
         }
+    }
+
+    #[test]
+    fn test_close_marker_pops_one_level() {
+        // `--` closes only the innermost object, even in its own column, and a
+        // comment at a shallower column closes nothing (same as JS).
+        let keys = |src: &str| -> Vec<String> {
+            let doc = parse_document(src).unwrap();
+            let Value::Map(t) = &doc.data[0].1 else { panic!() };
+            let Value::Map(o) = &t[0].1 else { panic!() };
+            o.iter().map(|(k, _)| k.to_string()).collect()
+        };
+        assert_eq!(keys("@Struct[t]\n  +o:\n      +e:\n      --\n    c=1\n  z=2\n"), ["e", "c"]);
+        assert_eq!(keys("@Struct[t]\n  +o:\n    +b:\n      y=1\n// note\n  --\n    z=2\n"), ["b", "z"]);
     }
 
     #[test]

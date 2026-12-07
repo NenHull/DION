@@ -4,6 +4,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The pr
 
 ## [Unreleased]
 
+### Fixed
+- Rust accelerator: `--` after an empty object (`+k:` then `--`) closed two levels instead of one, so a field that followed at an in-between indentation landed in the wrong object; and a comment at a shallower column closed the open objects. Both now behave as in JavaScript.
+
 ## [2.0.0-alpha.1]
 
 First version of the v2 API: JS lexer/parser/stringifier with conformance, DXB v2/v3 (experimental, tables only), streaming, HMAC over the canonicalized payload, CLI, and the optional Rust accelerator in `native/`.
