@@ -1,0 +1,7 @@
+// Fixture: multi-line blob
+@Blob[description]
+> First line of the blob.
+> Second line with varied content: $, #, ?, *, %, &
+> Third line with "quotes" and 'apostrophes'
+> Line with | pipe | in the middle
+> Final line with no extra newline

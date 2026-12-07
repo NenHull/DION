@@ -1,0 +1,4 @@
+// INVALID: @Model field with a value
+// Expects: DionSyntaxError MODEL_FIELD_VALUE on line 4
+@Model[User]
+  $name = Maria

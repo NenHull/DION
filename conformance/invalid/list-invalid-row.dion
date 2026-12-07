@@ -1,0 +1,5 @@
+// INVALID: list line read as an assignment (INVALID_LIST_ROW)
+@Struct[p]
+  +items[] #qty
+    2
+    $x = 1

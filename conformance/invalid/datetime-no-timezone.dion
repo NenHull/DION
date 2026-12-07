@@ -1,0 +1,4 @@
+// INVALID: datetime without a timezone
+// Expects: DionTypeError DATETIME_NO_TIMEZONE on line 3
+@Struct[test]
+  *created = 2026-07-29T23:42:00

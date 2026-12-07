@@ -1,0 +1,4 @@
+// INVALID: unknown symbol
+// Expects: DionSyntaxError UNKNOWN_SYMBOL on line 3
+@Struct[test]
+  ^invalid = value

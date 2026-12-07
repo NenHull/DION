@@ -1,0 +1,307 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "DION",
+  "scopeName": "source.dion",
+  "fileTypes": ["dion"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#directive-schema" },
+    { "include": "#directive-sign" },
+    { "include": "#directive-nonce-schema" },
+    { "include": "#directive" },
+    { "include": "#route-shortcut" },
+    { "include": "#directive-unknown" },
+    { "include": "#list-header" },
+    { "include": "#blob-line" },
+    { "include": "#close" },
+    { "include": "#list-item" },
+    { "include": "#nested-object" },
+    { "include": "#assignment" },
+    { "include": "#model-field" },
+    { "include": "#untyped-assignment" },
+    { "include": "#table-row" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "^\\s*(//.*)$",
+      "captures": { "1": { "name": "comment.line.double-slash.dion" } }
+    },
+    "directive-schema": {
+      "comment": "@Table[name] $col | #col … and @Stream[name] …: the rest of the line is the column header",
+      "match": "^\\s*(@)(Table|Stream)(\\[)([^\\]]*)(\\])(.*)$",
+      "captures": {
+        "1": { "name": "keyword.control.directive.dion" },
+        "2": { "name": "keyword.control.directive.dion" },
+        "3": { "name": "punctuation.section.brackets.begin.dion" },
+        "4": { "name": "entity.name.section.dion" },
+        "5": { "name": "punctuation.section.brackets.end.dion" },
+        "6": { "patterns": [ { "include": "#schema-nested" }, { "include": "#schema-column" }, { "include": "#pipe" } ] }
+      }
+    },
+    "directive-sign": {
+      "match": "^\\s*(@)(Sign)(\\[)([^\\]]*)(\\])\\s*(.*)$",
+      "captures": {
+        "1": { "name": "keyword.control.directive.dion" },
+        "2": { "name": "keyword.control.directive.dion" },
+        "3": { "name": "punctuation.section.brackets.begin.dion" },
+        "4": { "name": "support.constant.algorithm.dion" },
+        "5": { "name": "punctuation.section.brackets.end.dion" },
+        "6": { "name": "constant.other.hash.dion" }
+      }
+    },
+    "directive-nonce-schema": {
+      "comment": "@Nonce[instant] id (against replay) and @Schema[Model] fingerprint",
+      "match": "^\\s*(@)(Nonce|Schema)(\\[)([^\\]]*)(\\])\\s*(.*)$",
+      "captures": {
+        "1": { "name": "keyword.control.directive.dion" },
+        "2": { "name": "keyword.control.directive.dion" },
+        "3": { "name": "punctuation.section.brackets.begin.dion" },
+        "4": { "name": "entity.name.section.dion" },
+        "5": { "name": "punctuation.section.brackets.end.dion" },
+        "6": { "name": "constant.other.hash.dion" }
+      }
+    },
+    "directive": {
+      "match": "^\\s*(@)(Struct|Blob|Model|Route|Encrypt)(\\[)([^\\]]*)(\\])",
+      "captures": {
+        "1": { "name": "keyword.control.directive.dion" },
+        "2": { "name": "keyword.control.directive.dion" },
+        "3": { "name": "punctuation.section.brackets.begin.dion" },
+        "4": { "name": "entity.name.section.dion" },
+        "5": { "name": "punctuation.section.brackets.end.dion" }
+      }
+    },
+    "route-shortcut": {
+      "comment": "@POST /path — @Route shortcut (method + endpoint)",
+      "match": "^\\s*(@)(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\\s+(.+)$",
+      "captures": {
+        "1": { "name": "keyword.control.directive.dion" },
+        "2": { "name": "keyword.control.directive.dion" },
+        "3": { "name": "string.unquoted.path.dion" }
+      }
+    },
+    "list-header": {
+      "comment": "+items[] #qty | $product — list of records; the items come in the lines indented further",
+      "match": "^\\s*(\\+)([^:\\[\\]]+?)\\s*(\\[\\])\\s*(.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.object.dion" },
+        "2": { "name": "entity.name.tag.dion" },
+        "3": { "name": "storage.modifier.array.dion" },
+        "4": { "patterns": [ { "include": "#schema-nested" }, { "include": "#schema-column" }, { "include": "#pipe" } ] }
+      }
+    },
+    "list-item": {
+      "comment": "Item of a list of objects: \"- \" and the item's 1st field (decision 3.6); a lone \"-\" opens an item with the fields below",
+      "match": "^\\s*(-)(?:\\s+(.*))?$",
+      "captures": {
+        "1": { "name": "keyword.operator.list-item.dion" },
+        "2": { "patterns": [ { "include": "#list-header" }, { "include": "#nested-object" }, { "include": "#assignment" }, { "include": "#untyped-assignment" } ] }
+      }
+    },
+    "directive-unknown": {
+      "comment": "The parser refuses directives outside the list (UNEXPECTED_DIRECTIVE)",
+      "match": "^\\s*(@\\S*)",
+      "captures": { "1": { "name": "invalid.illegal.directive.dion" } }
+    },
+    "blob-line": {
+      "match": "^\\s*(>)(.*)$",
+      "captures": {
+        "1": { "name": "punctuation.definition.blob.dion" },
+        "2": { "name": "string.unquoted.blob.dion" }
+      }
+    },
+    "close": {
+      "match": "^\\s*(--)\\s*$",
+      "captures": { "1": { "name": "keyword.operator.close.dion" } }
+    },
+    "nested-object": {
+      "match": "^\\s*(\\+)([^:]+)(:)\\s*$",
+      "captures": {
+        "1": { "name": "keyword.operator.object.dion" },
+        "2": { "name": "entity.name.tag.dion" },
+        "3": { "name": "punctuation.separator.key-value.dion" }
+      }
+    },
+    "assignment": {
+      "patterns": [
+        {
+          "match": "^\\s*(#)([^=\\s]+)\\s*(=)\\s*(.*)$",
+          "captures": {
+            "1": { "name": "storage.type.number.dion" },
+            "2": { "name": "variable.other.property.dion" },
+            "3": { "name": "keyword.operator.assignment.dion" },
+            "4": { "patterns": [ { "include": "#null" }, { "include": "#typed-array" }, { "include": "#number" } ] }
+          }
+        },
+        {
+          "match": "^\\s*(\\?)([^=\\s]+)\\s*(=)\\s*(.*)$",
+          "captures": {
+            "1": { "name": "storage.type.boolean.dion" },
+            "2": { "name": "variable.other.property.dion" },
+            "3": { "name": "keyword.operator.assignment.dion" },
+            "4": { "patterns": [ { "include": "#null" }, { "include": "#typed-array" }, { "include": "#boolean" } ] }
+          }
+        },
+        {
+          "match": "^\\s*(\\*)([^=\\s]+)\\s*(=)\\s*(.*)$",
+          "captures": {
+            "1": { "name": "storage.type.datetime.dion" },
+            "2": { "name": "variable.other.property.dion" },
+            "3": { "name": "keyword.operator.assignment.dion" },
+            "4": { "patterns": [ { "include": "#null" }, { "include": "#typed-array" }, { "match": ".+", "name": "constant.other.datetime.dion" } ] }
+          }
+        },
+        {
+          "match": "^\\s*(%)([^=\\s]+)\\s*(=)\\s*(.*)$",
+          "captures": {
+            "1": { "name": "storage.type.map.dion" },
+            "2": { "name": "variable.other.property.dion" },
+            "3": { "name": "keyword.operator.assignment.dion" },
+            "4": { "patterns": [ { "include": "#null" }, { "include": "#map-entries" } ] }
+          }
+        },
+        {
+          "match": "^\\s*([$&])([^=\\s]+)\\s*(=)\\s*(.*)$",
+          "captures": {
+            "1": { "name": "storage.type.string.dion" },
+            "2": { "name": "variable.other.property.dion" },
+            "3": { "name": "keyword.operator.assignment.dion" },
+            "4": { "patterns": [ { "include": "#null" }, { "include": "#quoted" }, { "include": "#inline-array" }, { "include": "#text" } ] }
+          }
+        }
+      ]
+    },
+    "model-field": {
+      "comment": "@Model field: symbol + name (+ [] for a list), no value",
+      "match": "^\\s*([$#?*%&])([A-Za-z_][\\w.-]*)(\\[\\])?\\s*$",
+      "captures": {
+        "1": { "name": "storage.type.dion" },
+        "2": { "name": "variable.other.property.dion" },
+        "3": { "name": "storage.modifier.array.dion" }
+      }
+    },
+    "untyped-assignment": {
+      "comment": "Field without a symbol (llm profile): type inferred from the value",
+      "match": "^\\s*([A-Za-z0-9_\\u0080-\\uFFFF][^=|]*?)\\s*(=)\\s*(.*)$",
+      "captures": {
+        "1": { "name": "variable.other.property.dion" },
+        "2": { "name": "keyword.operator.assignment.dion" },
+        "3": {
+          "patterns": [
+            { "match": "^(true|false)$", "name": "constant.language.boolean.dion" },
+            { "match": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][-+]?[0-9]+)?$", "name": "constant.numeric.dion" },
+            { "include": "#null" },
+            { "include": "#quoted" },
+            { "include": "#inline-array" },
+            { "include": "#text" }
+          ]
+        }
+      }
+    },
+    "table-row": {
+      "match": "^(?=.*\\|).*$",
+      "name": "meta.table.row.dion",
+      "captures": {
+        "0": { "patterns": [ { "include": "#pipe" }, { "include": "#null-cell" }, { "include": "#quoted" }, { "include": "#escape" }, { "include": "#number" } ] }
+      }
+    },
+    "schema-nested": {
+      "comment": "Nested header (decision 3.7): +customer( opens an object, +items[]( a list; ) closes",
+      "match": "(\\+)([^|()\\[\\]]+?)\\s*(\\[\\])?\\s*(\\()|(\\))",
+      "captures": {
+        "1": { "name": "keyword.operator.object.dion" },
+        "2": { "name": "entity.name.tag.dion" },
+        "3": { "name": "storage.modifier.array.dion" },
+        "4": { "name": "punctuation.section.parens.begin.dion" },
+        "5": { "name": "punctuation.section.parens.end.dion" }
+      }
+    },
+    "schema-column": {
+      "match": "([$#?*%&])([^|\\s()]+)",
+      "captures": {
+        "1": { "name": "storage.type.dion" },
+        "2": { "name": "variable.other.property.dion" }
+      }
+    },
+    "pipe": {
+      "comment": "Cell separator; \\| (odd number of backslashes) is an escape and stays in the cell",
+      "match": "(?<!(?<!\\\\)\\\\)\\|",
+      "name": "punctuation.separator.cell.dion"
+    },
+    "typed-array": {
+      "comment": "Typed list (#k = [1, 2], ?k = [1, 0], *k = [dates]): scalar items, ~ is null",
+      "match": "^(\\[)(.*)(\\])$",
+      "captures": {
+        "1": { "name": "punctuation.section.array.begin.dion" },
+        "2": {
+          "patterns": [
+            { "match": ",", "name": "punctuation.separator.array.dion" },
+            { "match": "(?<![^\\s,])~(?![^\\s,])", "name": "constant.language.null.dion" },
+            { "match": "\\d{4}-\\d{2}-\\d{2}[Tt][^,\\s]+", "name": "constant.other.datetime.dion" },
+            { "include": "#number" }
+          ]
+        },
+        "3": { "name": "punctuation.section.array.end.dion" }
+      }
+    },
+    "null": {
+      "match": "^~$",
+      "name": "constant.language.null.dion"
+    },
+    "null-cell": {
+      "match": "(?<=^|\\|)\\s*(~)\\s*(?=\\||$)",
+      "captures": { "1": { "name": "constant.language.null.dion" } }
+    },
+    "number": {
+      "match": "(?<![\\w.])-?\\d+(\\.\\d+)?([eE][-+]?\\d+)?(?![\\w.])",
+      "name": "constant.numeric.dion"
+    },
+    "boolean": {
+      "match": "^[01]$",
+      "name": "constant.language.boolean.dion"
+    },
+    "escape": {
+      "match": "\\\\[\\\\nrt|,:\\[\\]\"]",
+      "name": "constant.character.escape.dion"
+    },
+    "quoted": {
+      "match": "\"(?:[^\"\\\\]|\\\\.)*\"",
+      "name": "string.quoted.double.dion",
+      "captures": { "0": { "patterns": [ { "include": "#escape" } ] } }
+    },
+    "inline-array": {
+      "match": "^(\\[)(.*)(\\])$",
+      "captures": {
+        "1": { "name": "punctuation.section.array.begin.dion" },
+        "2": {
+          "patterns": [
+            { "include": "#escape" },
+            { "match": "(?<!\\\\),", "name": "punctuation.separator.array.dion" },
+            { "match": "[^,\\\\]+", "name": "string.unquoted.dion" }
+          ]
+        },
+        "3": { "name": "punctuation.section.array.end.dion" }
+      }
+    },
+    "map-entries": {
+      "patterns": [
+        { "include": "#escape" },
+        {
+          "match": "([^:,\\\\]+)(:)([^,\\\\]*)",
+          "captures": {
+            "1": { "name": "variable.other.key.dion" },
+            "2": { "name": "punctuation.separator.key-value.dion" },
+            "3": { "name": "string.unquoted.dion" }
+          }
+        },
+        { "match": ",", "name": "punctuation.separator.map.dion" }
+      ]
+    },
+    "text": {
+      "patterns": [
+        { "include": "#escape" },
+        { "match": "[^\\\\]+", "name": "string.unquoted.dion" }
+      ]
+    }
+  }
+}

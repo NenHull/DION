@@ -1,0 +1,44 @@
+# Test server for DION transfers.
+#   docker compose -f examples/docker-server/compose.yaml up -d
+#   node examples/docker-server/client.js
+# The DION code is mounted (read-only); there is no image build.
+services:
+  dion:
+    image: node:22-alpine
+    working_dir: /app
+    command: node examples/docker-server/server.js
+    volumes:
+      - ../..:/app:ro
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      DION_SECRET_KEY: local-test-secret
+      DION_DISABLE_NATIVE: "1"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8787/health"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  # The same server with the Rust accelerator (native/). Requires
+  # native/prebuilds/linux-x64/dion_node.node built for Linux glibc;
+  # see the README. Debian, not Alpine: the binary is glibc, not musl.
+  dion-native:
+    image: node:22-bookworm-slim
+    profiles: ["native"]
+    working_dir: /app
+    command: node examples/docker-server/server.js
+    volumes:
+      - ../..:/app:ro
+    ports:
+      - "8788:8788"
+    environment:
+      PORT: "8788"
+      DION_SECRET_KEY: local-test-secret
+      DION_NATIVE_PATH: /app/native
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8788/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 2s
+      retries: 10

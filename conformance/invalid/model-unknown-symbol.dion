@@ -1,0 +1,5 @@
+// INVALID: line without a type symbol inside @Model
+// Expects: DionSyntaxError UNKNOWN_SYMBOL on line 5
+@Model[User]
+  $name
+  +address:

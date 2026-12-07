@@ -1,0 +1,30 @@
+{
+  "name": "dion-notation-native",
+  "version": "2.0.0-alpha.1",
+  "description": "Optional Rust (N-API) accelerator for DION: reads @Table and repeated-shape structs faster. dion-notation works without it.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NenHull/DION.git",
+    "directory": "native"
+  },
+  "homepage": "https://github.com/NenHull/DION/tree/main/native#readme",
+  "main": "index.js",
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "prebuilds/",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "dion-notation": "2.0.0-alpha.1"
+  },
+  "scripts": {
+    "build": "cargo build --release --manifest-path crates/dion-node/Cargo.toml && node scripts/package-native.js",
+    "test": "node --test tests/native-integration.test.js tests/differential-native.test.js tests/fast-table.test.js",
+    "test:rust": "cargo test --release --manifest-path crates/dion-core/Cargo.toml",
+    "verify:package": "node scripts/verify-package.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

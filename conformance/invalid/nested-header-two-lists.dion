@@ -1,0 +1,3 @@
+// INVALID: two lists at the same level — the indentation would not say which list each item belongs to (INVALID_TABLE_HEADER)
+@Table[p] #id | +items[]($sku) | +payments[](#amount)
+1

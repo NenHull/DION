@@ -1,0 +1,4 @@
+// INVALID: an empty item in a ? list (use ~ for null)
+// Expects: DionTypeError INVALID_BOOLEAN on line 4
+@Struct[test]
+  ?flags = [1, , 0]

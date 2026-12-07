@@ -1,0 +1,32 @@
+// ==========================================
+// DION PAYLOAD: FINANCIAL TRANSACTION
+// ==========================================
+@Route[api]
+  $method = POST
+  $endpoint = /api/v1/transactions/checkout
+  $device_id = mobile_ios_v15
+
+// Illustrative hash — generate the real one with HMACVerifier.sign(doc) (see spec/dion-transport.md)
+@Sign[HMAC-SHA256] 3f2a9c1b8e7d6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a
+
+// BUYER DATA (nested objects)
+@Struct[sale_context]
+  #session_id = 556677
+  ?test_environment = 0
+  +buyer:
+    $name = Mariana Souza
+    $document = 123.456.789-00
+    +device:
+      $ip = 192.168.0.1
+      ?vpn_detected = 0
+
+// SHOPPING CART (high-density table)
+@Table[cart_items] $sku | #qty | #unit_price | ?digital
+SKU-TV-55    | 1 | 2500.00 | 0
+SKU-GIFT-100 | 2 | 100.00  | 1
+SKU-CABLE-2M | 1 | 35.50   | 0
+
+// CUSTOMER MESSAGE (multi-line blob)
+@Blob[seller_note]
+> Please issue the invoice in the company's name.
+> Gift wrapping requested.

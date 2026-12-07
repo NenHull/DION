@@ -1,0 +1,6 @@
+// INVALID: unknown directive (JS and Rust refuse it with UNEXPECTED_DIRECTIVE)
+@Struct[a]
+  #b = 1
+
+@Foo[x]
+  $c = 2

@@ -1,0 +1,21 @@
+// Fixture: header with a nested schema (decision 3.7, "form B")
+// The header describes the inner object and list; each order is one line
+// and the items come right below it, indented further. No key repeats.
+@Table[orders] #id | *date | +customer($name | +address($city | $state)) | +items[]($sku | #qty | #price) | ?paid
+1000 | 2026-10-10T00:00:00Z | Ana | Recife | PE | 1
+  SKU-1 | 2 | 9.9
+  // comment between items
+  SKU-2 | 1 | 19.9
+1001 | 2026-10-11T00:00:00Z | Bia | ~ | SP | 0
+
+// Inside @Struct, with a list inside an item (llm profile: no spaces).
+@Struct[store]
+  $name = Downtown
+  +orders[] #id|+items[]($sku|+parts[](#n))
+    7
+      A
+        5
+        6
+      B
+    8
+  ?open = 1

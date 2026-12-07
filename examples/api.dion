@@ -1,0 +1,18 @@
+// ==========================================
+// EXAMPLE SCHEMAS (DION @Model)
+// ==========================================
+
+@Model[User]
+$name
+$email
+#age
+?vip
+*created_at
+$system_tags[]
+
+@Model[GPSTransaction]
+$device_id
+#latitude
+#longitude
+#speed
+*timestamp

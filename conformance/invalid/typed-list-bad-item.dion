@@ -1,0 +1,4 @@
+// INVALID: an item that is not a number in a # list
+// Expects: DionTypeError INVALID_NUMBER on line 4
+@Struct[test]
+  #scores = [7, ten, 9]

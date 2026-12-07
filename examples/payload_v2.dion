@@ -1,0 +1,22 @@
+// ==========================================
+// DION PAYLOAD V2: EDGE CASE TEST
+// ==========================================
+@Route[api]
+  $method = POST
+  $endpoint = /api/v3/signups
+
+@Struct[user_profile]
+$name = Carlos Almeida
+$nickname = ~
+*birth_date = 1990-05-15T10:00:00Z
+#score = ~
+$system_tags = [premium, beta_tester, mobile_user]
+
+@Table[purchase_history] $item | #amount | *purchase_date
+MacBook Pro M2 | 8500.00 | 2023-11-20T00:00:00Z
+USB-C cable, 2m | 120.50  | 2023-11-21T00:00:00Z
+Mouse (Black)  | 250.00  | 2023-11-25T00:00:00Z
+
+@Blob[notes]
+> The customer asked for express delivery.
+> Leave it at the front desk with the doorman.

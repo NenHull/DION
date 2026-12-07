@@ -1,0 +1,4 @@
+// INVALID: list without columns
+@Struct[p]
+  +items[]
+    1

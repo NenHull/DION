@@ -1,0 +1,5 @@
+// INVALID: a field in the list's column, outside any item (INVALID_LIST_ITEM)
+@Struct[p]
+  +items:
+    - $sku = A
+   #qty = 2

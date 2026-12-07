@@ -1,0 +1,4 @@
+# ExtLen declares six bytes but only three extension bytes are present
+bytes=44 58 21 00 03 06 01 04 40
+jsError=DXB_TRUNCATED
+rustError=BufferTooShort

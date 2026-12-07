@@ -1,0 +1,4 @@
+// INVALID: number with NaN
+// Expects: DionTypeError NUMBER_NAN on line 3
+@Struct[test]
+  #value = NaN

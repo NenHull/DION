@@ -1,0 +1,21 @@
+// Fixture: fields without a symbol (llm profile) — the type comes from the value
+@Struct[config]
+ name=Server A
+ port=8080
+ rate=-1.5e3
+ active=true
+ debug=false
+ nickname=~
+ zip=01310-100
+ code=007
+ positive=+1
+ huge=1e999
+ text_true="true"
+ when=2026-07-30T02:42:00Z
+ tags=[a, b, a]
+ $typed=42
+ #mixed=1
+ +sub:
+  level=2
+  route=/api/v1?x=1
+ after=1

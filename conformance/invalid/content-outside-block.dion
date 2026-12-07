@@ -1,0 +1,3 @@
+loose text before the first block
+@Struct[s]
+  $a = 1

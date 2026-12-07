@@ -1,0 +1,16 @@
+// VALID: @Model declares the type and name of the fields, without values
+@Model[User]
+  $name
+  #age
+  ?active
+  *created
+  %permissions
+  &groups
+  $tags[]
+
+@Model[Event]
+$id
+*timestamp
+
+@Struct[user]
+  $name = Maria

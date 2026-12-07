@@ -1,0 +1,6 @@
+// Fixture: @Nonce (against replay) and @Schema (the @Model's fingerprint)
+@Nonce[2026-11-23T10:00:00.250-03:00] order-42:7f3a
+@Schema[User] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+@Schema[Order] cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+@Struct[order]
+  #id = 42

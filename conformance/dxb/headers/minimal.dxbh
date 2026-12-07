@@ -1,0 +1,8 @@
+# DXB v2 minimal fast header
+bytes=44 58 21 00 03 00
+version=2
+profile=1
+flags=0
+colCount=3
+extLen=0
+bytesRead=6

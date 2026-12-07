@@ -1,0 +1,9 @@
+// Fixture: explicit empty object with -- and nested objects
+@Struct[a]
+  +empty:
+    --
+  +full:
+    #x = 1
+    +inner:
+      --
+  #after = 2

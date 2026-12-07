@@ -1,0 +1,11 @@
+# Same line endings on every OS. browser/*.mjs is generated from src/ and
+# tests/portable.test.js compares the two byte for byte, so a CRLF checkout
+# (Git on Windows) would make the bundle look out of date.
+* text=auto eol=lf
+
+*.png binary
+*.gz binary
+*.tgz binary
+*.node binary
+*.dxb binary
+*.dxbh binary

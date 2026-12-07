@@ -1,0 +1,7 @@
+// Fixture: map and set
+@Struct[collections]
+  %roles = admin:rw, user:r, guest:r
+  %config = host:localhost, port:5432, db:dion
+  &tags = [alpha, beta, gamma]
+  &unique = [a, b, a, c, b]
+  $array = [item1, item2, item3]

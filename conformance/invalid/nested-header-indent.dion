@@ -1,0 +1,4 @@
+// INVALID: a line indented further than the record, but the header declares no list (INVALID_LIST_ROW)
+@Table[p] #id | +customer($name)
+1 | Ana
+  2 | Bia

@@ -1,0 +1,3 @@
+// INVALID: the object's parenthesis is not closed (INVALID_TABLE_HEADER)
+@Table[p] #id | +customer($name | $city
+1 | Ana | Recife

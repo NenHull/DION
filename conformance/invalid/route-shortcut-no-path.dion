@@ -1,0 +1,4 @@
+// INVALID: @POST without a path
+@POST
+@Struct[a]
+  #b = 1

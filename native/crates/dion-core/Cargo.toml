@@ -1,0 +1,10 @@
+[package]
+name = "dion-core"
+version = "2.0.0-alpha.1"
+edition = "2021"
+description = "Fast, zero-copy core parser and Fast Header reader for DION (Data I/O Notation)"
+
+[dependencies]
+memchr = "2.7"
+crc32fast = "1.4"
+lexical-core = { version = "1.0.6", default-features = false, features = ["parse-floats", "parse-integers"] }
