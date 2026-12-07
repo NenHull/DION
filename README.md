@@ -5,6 +5,13 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/dion-notation"><img src="https://img.shields.io/npm/v/dion-notation/next?label=npm%40next" alt="npm version"></a>
+  <a href="https://github.com/NenHull/DION/actions/workflows/ci.yml"><img src="https://github.com/NenHull/DION/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/NenHull/DION" alt="MIT license"></a>
+  <a href="https://nenhull.github.io/DION/playground.html"><img src="https://img.shields.io/badge/try%20it-playground-blue" alt="Playground"></a>
+</p>
+
 # DION (Data I/O Notation) v2
 
 DION is a typed text format for data, configuration and requests, with an API that works like `JSON`'s.
@@ -366,7 +373,7 @@ With the optional Rust accelerator (`dion-notation-native`, in [`native/`](nativ
 ## Documentation
 
 - [DION in 5 minutes](docs/DION_IN_5_MINUTES.md): the whole format, with examples
-- Playground: `npm run playground` builds `dist/playground.html`, a page you open without a server. Write DION to see the JSON (or the error, with line and column), or paste JSON to see the DION, the llm profile and the LLM guide.
+- [Playground](https://nenhull.github.io/DION/playground.html), also built locally by `npm run playground` (`dist/playground.html`, a page you open without a server). Write DION to see the JSON (or the error, with line and column), or paste JSON to see the DION, the llm profile and the LLM guide.
 - [Data model v1](spec/dion-data-model.md)
 - [Text format v1](spec/dion-text-format.md)
 - [Transport metadata](spec/dion-transport.md)

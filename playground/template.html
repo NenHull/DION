@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DION — playground</title>
+<title>DION playground: convert JSON to DION and see the difference</title>
+<meta name="description" content="Try DION in the browser: paste JSON to see it as DION, or write DION to see the JSON. Nothing is sent anywhere.">
+<link rel="canonical" href="https://nenhull.github.io/DION/playground.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DION playground">
+<meta property="og:description" content="Paste JSON and see it as DION, with the size difference.">
+<meta property="og:image" content="https://nenhull.github.io/DION/img/logo/dion-social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #deded8;
@@ -16,6 +23,7 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  a { color: var(--accent); }
   body { margin: 0; background: var(--bg); color: var(--text); }
   header { padding: 16px 20px 8px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: baseline; }
   h1 { font-size: 20px; margin: 0; }
@@ -85,7 +93,7 @@
 
 <footer>
   Symbols: <code>$</code> text, <code>#</code> number, <code>?</code> boolean (1/0), <code>*</code> date, <code>~</code> null.
-  Quick guide in <code>docs/DION_IN_5_MINUTES.md</code>.
+  Quick guide: <a href="https://github.com/NenHull/DION/blob/main/docs/DION_IN_5_MINUTES.md">DION in 5 minutes</a>.
 </footer>
 
 <script type="module">
