@@ -34,8 +34,8 @@ jobs:
           - { os: macos-15-intel, node: 18 }
           - { os: macos-15-intel, node: 20 }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - name: Install locked dependencies
@@ -67,8 +67,8 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Install locked dependencies
@@ -76,7 +76,7 @@ jobs:
       - name: Create and verify the tarball
         run: npm run verify:package
       - name: Upload the candidate package
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: dion-notation-npm-package
           path: dist/dion-notation-*.tgz
@@ -92,12 +92,12 @@ jobs:
       id-token: write
     environment: npm-release
     steps:
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           registry-url: https://registry.npmjs.org
       - name: Download the candidate package
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: dion-notation-npm-package
           path: dist
